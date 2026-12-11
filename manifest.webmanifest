@@ -1,0 +1,20 @@
+{
+  "name": "集站 Hub · 资讯与导航门户",
+  "short_name": "集站 Hub",
+  "description": "移动端资讯与导航门户，聚合生活娱乐、新闻财经、工具效率常用站点。",
+  "lang": "zh-CN",
+  "start_url": "./index.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f9",
+  "theme_color": "#2b6ef5",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
