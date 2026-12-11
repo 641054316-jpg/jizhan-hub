@@ -216,6 +216,29 @@
       '</div>';
   }
 
+  function visionBlock() {
+    if (!SITES.vision) return "";
+    return '' +
+      '<div class="vision">' +
+        '<div class="vision__label">我们的愿景</div>' +
+        '<p class="vision__text">' + esc(SITES.vision) + '</p>' +
+      '</div>';
+  }
+
+  // 四大分类的入口卡片：名称 + 定位 + 站点数
+  function catCards() {
+    return '<div class="catgrid">' + SITES.categories.map(function (c) {
+      return '' +
+        '<a class="catcard" href="#/cats/' + esc(c.id) + '" style="--cat-color:' + esc(c.color || "#2b6ef5") + '">' +
+          '<span class="catcard__bar"></span>' +
+          '<span class="catcard__name">' + esc(c.name) + '</span>' +
+          '<span class="catcard__tag">' + esc(c.tagline || "") + '</span>' +
+          '<span class="catcard__desc">' + esc(c.desc || "") + '</span>' +
+          '<span class="catcard__meta">' + (c.sites || []).length + ' 个站点 ›</span>' +
+        '</a>';
+    }).join("") + '</div>';
+  }
+
   /* ---------------- 视图 ---------------- */
 
   function renderHome() {
@@ -224,7 +247,15 @@
 
     var sites = allSites();
     var hot = sites.filter(function (s) { return s.hot; }).slice(0, 8);
+    var latest = (NEWS.items || []).slice(0, 3);
     var html = "";
+
+    html += visionBlock();
+
+    html += '<section class="section">' +
+      sectionHead("四大分类") +
+      catCards() +
+    '</section>';
 
     if (hot.length) {
       html += '<section class="section">' +
@@ -233,17 +264,12 @@
       '</section>';
     }
 
-    SITES.categories.forEach(function (cat) {
-      var list = (cat.sites || []).slice(0, 4).map(function (s) {
-        return siteCard({
-          name: s.name, url: s.url, desc: s.desc || "", catName: cat.name
-        });
-      }).join("");
+    if (latest.length) {
       html += '<section class="section">' +
-        sectionHead(cat.name, "#/cats/" + cat.id) +
-        '<div class="list">' + list + '</div>' +
+        sectionHead("最新资讯", "#/news", "更多") +
+        '<div class="news-list">' + latest.map(newsCard).join("") + '</div>' +
       '</section>';
-    });
+    }
 
     return html;
   }
@@ -278,15 +304,26 @@
       var sites = (cat.sites || []).map(function (s) {
         return siteCard({ name: s.name, url: s.url, desc: s.desc || "", catName: cat.name });
       }).join("");
-      html = '<section class="section">' +
-        sectionHead(cat.name + ' · ' + (cat.sites || []).length + ' 个站点') +
-        '<div class="list">' + sites + '</div>' +
-      '</section>';
+      html = '' +
+        '<div class="cathead" style="--cat-color:' + esc(cat.color || "#2b6ef5") + '">' +
+          '<div class="cathead__tag">' + esc(cat.tagline || "") + '</div>' +
+          '<h2 class="cathead__name">' + esc(cat.name) + '</h2>' +
+          '<p class="cathead__desc">' + esc(cat.desc || "") + '</p>' +
+        '</div>' +
+        '<section class="section">' +
+          sectionHead('收录站点 · ' + (cat.sites || []).length) +
+          '<div class="list">' + sites + '</div>' +
+        '</section>';
     } else {
+      html = '<section class="section">' +
+        sectionHead("四大分类") +
+        catCards() +
+      '</section>';
+
       SITES.categories.forEach(function (c) {
         html += '<section class="section">' +
           sectionHead(c.name + ' · ' + (c.sites || []).length, "#/cats/" + c.id) +
-          '<div class="list">' + (c.sites || []).slice(0, 5).map(function (s) {
+          '<div class="list">' + (c.sites || []).slice(0, 4).map(function (s) {
             return siteCard({ name: s.name, url: s.url, desc: s.desc || "", catName: c.name });
           }).join("") + '</div>' +
         '</section>';
@@ -329,7 +366,7 @@
         '<div class="profile__avatar">集</div>' +
         '<div>' +
           '<div class="profile__name">集站 Hub</div>' +
-          '<div class="profile__sub">移动端资讯与导航门户</div>' +
+          '<div class="profile__sub">' + esc(SITES.vision || "移动端资讯与导航门户") + '</div>' +
         '</div>' +
       '</div>' +
 
