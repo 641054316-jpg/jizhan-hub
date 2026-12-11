@@ -683,6 +683,283 @@ button {
   overflow: hidden;
 }
 
+/* ---------- 攻略文章 ---------- */
+
+.art-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.art {
+  display: flex;
+  gap: 11px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 10px;
+}
+
+.art__cover {
+  width: 104px;
+  height: 78px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.art__cover img,
+.artcover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.art__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.art__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.art__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.art__excerpt {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.art__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.art__tags span {
+  font-size: 10.5px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+/* ---------- 文章详情页 ---------- */
+
+.artpage {
+  margin-top: 6px;
+}
+
+.artpage__back {
+  display: inline-block;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 6px 0 10px;
+}
+
+.artpage__back:active {
+  color: var(--accent);
+}
+
+.artcover {
+  height: 172px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.arttitle {
+  margin: 14px 0 8px;
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: 0.2px;
+}
+
+.artmeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--faint);
+  margin-bottom: 4px;
+}
+
+.abody {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 6px 16px 14px;
+  margin-top: 12px;
+}
+
+.abody h3 {
+  margin: 18px 0 6px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.abody h3::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--accent);
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+
+.abody p {
+  margin: 0 0 10px;
+  font-size: 13.8px;
+  line-height: 1.78;
+  color: var(--text);
+}
+
+.abody ul {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.abody li {
+  position: relative;
+  padding-left: 15px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.abody li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.75;
+}
+
+.steps {
+  margin: 4px 0 12px;
+}
+
+.step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+
+.step__no {
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+
+.step__text {
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.atip {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12.8px;
+  line-height: 1.65;
+  margin: 10px 0;
+}
+
+.awarn {
+  background: rgba(229, 72, 77, 0.09);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12.8px;
+  line-height: 1.65;
+  margin: 10px 0;
+}
+
+.aquote {
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--text);
+  margin: 14px 0 4px;
+}
+
+.alinks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.alink:active {
+  background: var(--surface-2);
+}
+
+.alink .arr {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
 /* ---------- 我的 ---------- */
 
 .profile {

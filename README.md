@@ -25,7 +25,13 @@
 │   └── icon.svg            # 站点图标
 └── data/
     ├── sites.js            # 站点清单与四大分类 ← 日常主要改这个
+    ├── articles.js         # 省小钱攻略文章（图文详情页）
     └── news.js             # 资讯条目
+```
+
+```
+assets/img/               # 攻略封面图库（10 张可复用 SVG）
+tools/gen-images.mjs      # 图库生成脚本：node tools/gen-images.mjs
 ```
 
 ## 本地预览
@@ -66,6 +72,37 @@ python3 -m http.server 8080
 }
 ```
 
+### 加一篇攻略文章
+
+编辑 `data/articles.js`，在 `articles` 数组里加一条：
+
+```js
+{
+  id: "唯一英文短名",        // 用于 URL：#/article/<id>
+  cat: "省小钱",            // 目前攻略集中在省小钱，其他分类可扩展
+  cover: "assets/img/cover-shopping.svg",  // 复用图库里的封面
+  date: "12-11",
+  read: "3 分钟",
+  tags: ["淘宝", "官方返利"],
+  title: "标题（可带 emoji）",
+  excerpt: "列表里显示的两句摘要",
+  links: [{ name: "官方入口名", url: "https://..." }],
+  blocks: [
+    { t: "p",    text: "段落" },
+    { t: "h",    text: "小标题" },
+    { t: "ul",   items: ["要点", "..."] },
+    { t: "steps", items: ["步骤一", "步骤二"] },
+    { t: "tip",  text: "小贴士" },
+    { t: "warn", text: "避坑提醒" },
+    { t: "quote", text: "结尾金句" }
+  ]
+}
+```
+
+封面图直接复用 `assets/img/` 下已有的 10 张 SVG（shopping / food / travel /
+taxi / train / pay / vip / coupon / cashback / grid），改图只需运行
+`node tools/gen-images.mjs` 重新生成。
+
 ### 改分类
 
 在 `data/sites.js` 的 `categories` 里调整。每项包含：
@@ -85,6 +122,7 @@ python3 -m http.server 8080
 
 - 底部四栏导航：首页 / 分类 / 资讯 / 我的
 - 首页：愿景 + 四大分类卡片 + 推荐站点 + 最新资讯
+- 攻略模块：图文文章列表 + 详情页（小红书/公众号风格），可在分类页与搜索中命中
 - 顶部分类横向筛选 + 实时搜索（站点与资讯一起搜）
 - 站点卡片可收藏，收藏保存在浏览器 localStorage
 - 深色 / 浅色 / 跟随系统三档外观

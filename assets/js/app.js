@@ -7,6 +7,7 @@
 
   var SITES = window.SITES_DATA || { categories: [] };
   var NEWS = window.NEWS_DATA || { items: [] };
+  var ARTICLES = window.ARTICLES_DATA || { articles: [] };
   var KEY_THEME = "jzhub.theme";
   var KEY_FAV = "jzhub.fav";
 
@@ -26,6 +27,7 @@
     route: "home",
     query: "",
     cat: "all",
+    artId: null,
     fav: readJSON(KEY_FAV, []),
     theme: localStorage.getItem(KEY_THEME) || "auto"
   };
@@ -78,6 +80,17 @@
       if (SITES.categories[i].id === id) return SITES.categories[i];
     }
     return null;
+  }
+
+  function articleById(id) {
+    for (var i = 0; i < ARTICLES.articles.length; i++) {
+      if (ARTICLES.articles[i].id === id) return ARTICLES.articles[i];
+    }
+    return null;
+  }
+
+  function articlesOf(catName) {
+    return ARTICLES.articles.filter(function (a) { return a.cat === catName; });
   }
 
   // 由名称生成稳定的柔和底色，用作站点图标
@@ -155,6 +168,14 @@
     });
   }
 
+  function searchArticles(q) {
+    var nq = normalize(q);
+    if (!nq) return [];
+    return ARTICLES.articles.filter(function (a) {
+      return normalize(a.title + a.excerpt + a.cat + (a.tags || []).join("")).indexOf(nq) !== -1;
+    });
+  }
+
   /* ---------------- 片段 ---------------- */
 
   function siteCard(site) {
@@ -196,6 +217,26 @@
         '</div>' +
         '<h3 class="news__title">' + esc(item.title) + '</h3>' +
         '<p class="news__desc">' + esc(item.desc) + '</p>' +
+      '</a>';
+  }
+
+  function articleCard(a) {
+    return '' +
+      '<a class="art" href="#/article/' + esc(a.id) + '">' +
+        '<div class="art__cover"><img src="' + esc(a.cover) + '" alt="" loading="lazy"></div>' +
+        '<div class="art__body">' +
+          '<div class="art__meta">' +
+            '<span class="news__cat">' + esc(a.cat) + '</span>' +
+            '<span>' + esc(a.date) + '</span>' +
+            '<span>·</span>' +
+            '<span>' + esc(a.read || "") + '</span>' +
+          '</div>' +
+          '<h3 class="art__title">' + esc(a.title) + '</h3>' +
+          '<p class="art__excerpt">' + esc(a.excerpt) + '</p>' +
+          '<div class="art__tags">' + (a.tags || []).map(function (t) {
+            return '<span>' + esc(t) + '</span>';
+          }).join("") + '</div>' +
+        '</div>' +
       '</a>';
   }
 
@@ -248,6 +289,7 @@
     var sites = allSites();
     var hot = sites.filter(function (s) { return s.hot; }).slice(0, 8);
     var latest = (NEWS.items || []).slice(0, 3);
+    var featured = (ARTICLES.articles || []).slice(0, 2);
     var html = "";
 
     html += visionBlock();
@@ -264,6 +306,13 @@
       '</section>';
     }
 
+    if (featured.length) {
+      html += '<section class="section">' +
+        sectionHead("省钱攻略", "#/articles", "全部") +
+        '<div class="art-list">' + featured.map(articleCard).join("") + '</div>' +
+      '</section>';
+    }
+
     if (latest.length) {
       html += '<section class="section">' +
         sectionHead("最新资讯", "#/news", "更多") +
@@ -277,6 +326,7 @@
   function renderSearch(q) {
     var sites = searchSites(q);
     var news = searchNews(q).slice(0, 5);
+    var arts = searchArticles(q).slice(0, 5);
     var html = "";
 
     html += '<section class="section">' +
@@ -285,6 +335,13 @@
         ? '<div class="list">' + sites.map(siteCard).join("") + '</div>'
         : emptyBox("没有匹配的站点", "换个关键词，或到「分类」里浏览全部站点。")) +
     '</section>';
+
+    if (arts.length) {
+      html += '<section class="section">' +
+        sectionHead('攻略 · ' + arts.length) +
+        '<div class="art-list">' + arts.map(articleCard).join("") + '</div>' +
+      '</section>';
+    }
 
     if (news.length) {
       html += '<section class="section">' +
@@ -314,6 +371,13 @@
           sectionHead('收录站点 · ' + (cat.sites || []).length) +
           '<div class="list">' + sites + '</div>' +
         '</section>';
+      var arts = articlesOf(cat.name);
+      if (arts.length) {
+        html += '<section class="section">' +
+          sectionHead('省钱攻略 · ' + arts.length) +
+          '<div class="art-list">' + arts.map(articleCard).join("") + '</div>' +
+        '</section>';
+      }
     } else {
       html = '<section class="section">' +
         sectionHead("四大分类") +
@@ -372,7 +436,7 @@
 
       '<div class="stats">' +
         '<div class="stat"><div class="stat__num">' + sites.length + '</div><div class="stat__label">站点</div></div>' +
-        '<div class="stat"><div class="stat__num">' + SITES.categories.length + '</div><div class="stat__label">分类</div></div>' +
+        '<div class="stat"><div class="stat__num">' + ARTICLES.articles.length + '</div><div class="stat__label">攻略</div></div>' +
         '<div class="stat"><div class="stat__num">' + favCount + '</div><div class="stat__label">收藏</div></div>' +
       '</div>' +
 
@@ -391,6 +455,8 @@
         '<div class="group">' +
           '<button class="row" type="button" data-action="edit-sites">' +
             '<span class="row__label">添加 / 修改站点</span><span class="row__value">data/sites.js</span></button>' +
+          '<button class="row" type="button" data-action="edit-articles">' +
+            '<span class="row__label">添加 / 修改攻略</span><span class="row__value">data/articles.js</span></button>' +
           '<button class="row" type="button" data-action="edit-news">' +
             '<span class="row__label">添加 / 修改资讯</span><span class="row__value">data/news.js</span></button>' +
           '<div class="row"><span class="row__label">数据更新</span>' +
@@ -406,10 +472,81 @@
       '</section>';
   }
 
+  /* ---------------- 攻略 ---------------- */
+
+  function blockHTML(b) {
+    if (b.t === "h") return '<h3>' + esc(b.text) + '</h3>';
+    if (b.t === "p") return '<p>' + esc(b.text) + '</p>';
+    if (b.t === "ul") return '<ul>' + (b.items || []).map(function (x) {
+      return '<li>' + esc(x) + '</li>';
+    }).join("") + '</ul>';
+    if (b.t === "steps") return '<div class="steps">' + (b.items || []).map(function (x, i) {
+      return '<div class="step"><span class="step__no">' + (i + 1) + '</span><span class="step__text">' + esc(x) + '</span></div>';
+    }).join("") + '</div>';
+    if (b.t === "tip") return '<div class="atip">💡 ' + esc(b.text) + '</div>';
+    if (b.t === "warn") return '<div class="awarn">⚠️ ' + esc(b.text) + '</div>';
+    if (b.t === "quote") return '<div class="aquote">' + esc(b.text) + '</div>';
+    return "";
+  }
+
+  function renderArticles() {
+    var items = ARTICLES.articles.filter(function (a) {
+      return state.cat === "all" || a.cat === catNameOf(state.cat);
+    });
+    return '<section class="section">' +
+      sectionHead('省钱攻略 · ' + items.length) +
+      (items.length
+        ? '<div class="art-list">' + items.map(articleCard).join("") + '</div>'
+        : emptyBox("这个分类还没有攻略", "稍后再来看看，或先逛逛分类页的站点。")) +
+    '</section>';
+  }
+
+  function renderArticle() {
+    var a = state.artId ? articleById(state.artId) : null;
+    if (!a) return renderArticles();
+
+    var pool = ARTICLES.articles.filter(function (x) { return x.id !== a.id; });
+    var same = pool.filter(function (x) { return x.cat === a.cat; });
+    var others = same.concat(pool.filter(function (x) { return x.cat !== a.cat; })).slice(0, 3);
+
+    return '' +
+      '<div class="artpage">' +
+        '<a class="artpage__back" href="#/articles">‹ 返回攻略列表</a>' +
+        '<div class="artcover"><img src="' + esc(a.cover) + '" alt=""></div>' +
+        '<h1 class="arttitle">' + esc(a.title) + '</h1>' +
+        '<div class="artmeta">' +
+          '<span class="news__cat">' + esc(a.cat) + '</span>' +
+          '<span>' + esc(a.date) + '</span>' +
+          '<span>·</span>' +
+          '<span>' + esc(a.read || "") + '</span>' +
+        '</div>' +
+        '<div class="art__tags">' + (a.tags || []).map(function (t) {
+          return '<span>' + esc(t) + '</span>';
+        }).join("") + '</div>' +
+        '<div class="abody">' + a.blocks.map(blockHTML).join("") + '</div>' +
+        (a.links && a.links.length
+          ? '<section class="section">' +
+            sectionHead("官方入口") +
+            '<div class="alinks">' + a.links.map(function (l) {
+              return '<a class="alink" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' +
+                '<span>' + esc(l.name) + '</span><span class="arr">前往 ›</span></a>';
+            }).join("") + '</div>' +
+          '</section>'
+          : "") +
+        (others.length
+          ? '<section class="section">' +
+            sectionHead("继续读") +
+            '<div class="art-list">' + others.map(articleCard).join("") + '</div>' +
+          '</section>'
+          : "") +
+      '</div>';
+  }
+
   /* ---------------- 顶栏分类条 ---------------- */
 
   function renderChips() {
-    var show = state.route === "home" || state.route === "cats" || state.route === "news";
+    var show = state.route === "home" || state.route === "cats" ||
+      state.route === "news" || state.route === "articles";
     if (!show) {
       els.chips.hidden = true;
       return;
@@ -421,8 +558,6 @@
     }));
 
     var active = state.cat;
-    // 资讯页按资讯自身的分类过滤，没有 id 对应时回落到 all
-    if (state.route === "news") active = state.cat;
 
     els.chips.innerHTML = list.map(function (c) {
       return '<button class="chip' + (active === c.id ? " is-active" : "") + '" type="button" ' +
@@ -436,13 +571,23 @@
     var h = location.hash.replace(/^#\/?/, "");
     var parts = h.split("/").filter(Boolean);
     var route = parts[0] || "home";
-    if (["home", "cats", "news", "me"].indexOf(route) === -1) route = "home";
+    if (["home", "cats", "news", "me", "articles", "article"].indexOf(route) === -1) route = "home";
     state.route = route;
     if (route === "cats") {
       state.cat = parts[1] && catById(parts[1]) ? parts[1] : "all";
     } else if (route === "news") {
       state.cat = parts[1] && catById(parts[1]) ? parts[1] : "all";
+    } else if (route === "articles") {
+      state.artId = null;
+      state.cat = parts[1] && catById(parts[1]) ? parts[1] : "all";
+    } else if (route === "article") {
+      state.artId = parts[1] || null;
+      if (!articleById(state.artId)) {
+        state.artId = null;
+        state.route = "articles";
+      }
     } else if (route === "home") {
+      state.artId = null;
       state.cat = "all";
     }
   }
@@ -452,13 +597,16 @@
     if (state.route === "home") html = renderHome();
     else if (state.route === "cats") html = renderCats();
     else if (state.route === "news") html = renderNews();
+    else if (state.route === "articles") html = renderArticles();
+    else if (state.route === "article") html = renderArticle();
     else html = renderMe();
 
     els.main.innerHTML = html;
     renderChips();
 
+    var routeForTab = state.route === "article" ? "articles" : state.route;
     Array.prototype.forEach.call(els.tabbar.querySelectorAll(".tab"), function (tab) {
-      tab.classList.toggle("is-active", tab.dataset.tab === state.route);
+      tab.classList.toggle("is-active", tab.dataset.tab === routeForTab);
     });
 
     els.search.value = state.query;
@@ -484,6 +632,7 @@
     if (state.route !== "home" && state.query) {
       state.route = "home";
       state.cat = "all";
+      state.artId = null;
       history.replaceState(null, "", "#/home");
       Array.prototype.forEach.call(els.tabbar.querySelectorAll(".tab"), function (tab) {
         tab.classList.toggle("is-active", tab.dataset.tab === "home");
@@ -510,6 +659,9 @@
       if (id === "all") render();
       else navigate("/cats/" + id);
       return;
+    }
+    if (state.route === "articles") {
+      history.replaceState(null, "", id === "all" ? "#/articles" : "#/articles/" + id);
     }
     render();
   });
@@ -553,6 +705,8 @@
         toast("已清空收藏");
       } else if (kind === "edit-sites") {
         toast("编辑 data/sites.js 后刷新页面");
+      } else if (kind === "edit-articles") {
+        toast("编辑 data/articles.js 后刷新页面");
       } else if (kind === "edit-news") {
         toast("编辑 data/news.js 后刷新页面");
       }
