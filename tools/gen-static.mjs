@@ -5,7 +5,8 @@
  *
  * 站点是 hash 路由 SPA，单页无法被搜索引擎逐篇收录；本脚本为每篇文章
  * 生成独立静态页 /a/<id>.html（复用站点同一套 CSS），并重建 sitemap.xml。
- * 每次新增文章后运行一次（SOP 第 5 步）。
+ * 正文来自文章的 bodyHtml，先经 assets/js/html-sanitize.js 白名单清洗。
+ * 每次新增或修改文章后运行一次（SOP 第 5 步）。
  */
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -14,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const { sanitizeArticleHtml } = require(join(root, "assets/js/html-sanitize.js"));
 globalThis.window = {};
 
 const DATA_FILES = [
@@ -41,19 +43,6 @@ function esc(s) {
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-function blockHTML(b) {
-  if (!b || !b.t) return "";
-  if (b.t === "h") return `<h3>${esc(b.text)}</h3>`;
-  if (b.t === "p") return `<p>${esc(b.text)}</p>`;
-  if (b.t === "ul") return `<ul>${(b.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
-  if (b.t === "steps") return `<div class="steps">${(b.items || []).map((x, i) =>
-    `<div class="step"><span class="step__no">${i + 1}</span><span class="step__text">${esc(x)}</span></div>`).join("")}</div>`;
-  if (b.t === "tip") return `<div class="atip">💡 ${esc(b.text)}</div>`;
-  if (b.t === "warn") return `<div class="awarn">⚠️ ${esc(b.text)}</div>`;
-  if (b.t === "quote") return `<div class="aquote">${esc(b.text)}</div>`;
-  return "";
-}
-
 function seriesOf(a) {
   if (a.series) return SERIES.catalog.find((s) => s.id === a.series) || null;
   return a.cat === "省小钱" ? SERIES.catalog.find((s) => s.id === "cashback") : null;
@@ -74,7 +63,7 @@ function pageHTML(a) {
   const url = `${DOMAIN}/a/${a.id}.html`;
   const dateFull = "2026-" + (a.date || "12-12");
   const tags = (a.tags || []).map((t) => `<span>${esc(t)}</span>`).join("");
-  const blocks = a.blocks.map(blockHTML).join("");
+  const body = sanitizeArticleHtml(a.bodyHtml || "");
   const links = (a.links || []).map((l) =>
     `<a class="alink" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.name)}</span><span class="arr">前往 ›</span></a>`).join("");
   const seriesLink = ser
@@ -134,7 +123,7 @@ function pageHTML(a) {
     </div>
     <div class="art__tags">${tags}</div>
     ${seriesLink}
-    <div class="abody">${blocks}</div>
+    <div class="abody">${body}</div>
     ${shareSection(url, a.title, a.excerpt)}
     ${links ? `<section class="section"><div class="section__head"><h2 class="section__title"><span class="dot"></span>官方入口</h2></div><div class="alinks">${links}</div></section>` : ""}
     ${relatedSection}

@@ -837,13 +837,17 @@ button {
   margin-top: 12px;
 }
 
-.abody h3 {
+.abody h2,
+.abody h3,
+.abody h4 {
   margin: 18px 0 6px;
   font-size: 15px;
   font-weight: 650;
 }
 
-.abody h3::before {
+.abody h2::before,
+.abody h3::before,
+.abody h4::before {
   content: "";
   display: inline-block;
   width: 4px;
@@ -865,6 +869,38 @@ button {
   margin: 0 0 10px;
   padding: 0;
   list-style: none;
+}
+
+.abody ol {
+  margin: 0 0 10px;
+  padding-left: 1.25em;
+}
+
+.abody ol li {
+  padding-left: 0;
+  list-style: decimal;
+}
+
+.abody ol li::before {
+  content: none;
+}
+
+.abody a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.abody blockquote {
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--text);
+  margin: 14px 0 4px;
 }
 
 .abody li {

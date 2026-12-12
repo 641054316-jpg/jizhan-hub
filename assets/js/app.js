@@ -505,18 +505,10 @@
 
   /* ---------------- 攻略 ---------------- */
 
-  function blockHTML(b) {
-    if (b.t === "h") return '<h3>' + esc(b.text) + '</h3>';
-    if (b.t === "p") return '<p>' + esc(b.text) + '</p>';
-    if (b.t === "ul") return '<ul>' + (b.items || []).map(function (x) {
-      return '<li>' + esc(x) + '</li>';
-    }).join("") + '</ul>';
-    if (b.t === "steps") return '<div class="steps">' + (b.items || []).map(function (x, i) {
-      return '<div class="step"><span class="step__no">' + (i + 1) + '</span><span class="step__text">' + esc(x) + '</span></div>';
-    }).join("") + '</div>';
-    if (b.t === "tip") return '<div class="atip">💡 ' + esc(b.text) + '</div>';
-    if (b.t === "warn") return '<div class="awarn">⚠️ ' + esc(b.text) + '</div>';
-    if (b.t === "quote") return '<div class="aquote">' + esc(b.text) + '</div>';
+  // 正文只认 bodyHtml，并先过白名单。清洗脚本没加载时不把原文塞进页面。
+  function articleBody(a) {
+    var raw = a && typeof a.bodyHtml === "string" ? a.bodyHtml : "";
+    if (typeof window.sanitizeArticleHtml === "function") return window.sanitizeArticleHtml(raw);
     return "";
   }
 
@@ -597,7 +589,7 @@
           return ser ? '<a class="serlink" href="#/series/' + esc(ser.id) +
             '" style="color:' + esc(ser.color) + '">所属系列：' + esc(ser.name) + ' ›</a>' : "";
         })() +
-        '<div class="abody">' + a.blocks.map(blockHTML).join("") + '</div>' +
+        '<div class="abody">' + articleBody(a) + '</div>' +
         shareHTML(a) +
         (a.links && a.links.length
           ? '<section class="section">' +

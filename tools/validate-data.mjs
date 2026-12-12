@@ -2,7 +2,7 @@
 /**
  * 集站 Hub / 盛世普 · 内容数据校验
  * 用法：node tools/validate-data.mjs
- * 校验：JS 语法之外的「内容完整性」——id 唯一、系列归属、封面存在、字段齐全。
+ * 校验：JS 语法之外的「内容完整性」——id 唯一、系列归属、封面存在、bodyHtml 已清洗。
  * 新增文章 / 系列后先跑一遍再提交。
  */
 import { createRequire } from "node:module";
@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const { sanitizeArticleHtml } = require(join(root, "assets/js/html-sanitize.js"));
 globalThis.window = {};
 
 const FILES = [
@@ -58,11 +59,14 @@ if (dup.length) warn("重复的文章 id: " + [...new Set(dup)].join(", "));
 
 // 2. 必填字段 / 分类 / 系列
 for (const a of ALL) {
-  const required = ["id", "cat", "title", "excerpt", "cover"];
+  const required = ["id", "cat", "title", "excerpt", "cover", "bodyHtml"];
   if (!(a.cat === "省小钱" && !a.series)) required.push("series");
   const miss = required.filter((k) => !a[k]);
   if (miss.length) warn(`文章 ${a.id || "?"} 缺字段: ${miss.join(",")}`);
-  if (!Array.isArray(a.blocks) || !a.blocks.length) warn(`文章 ${a.id} 无 blocks`);
+  if (a.blocks) warn(`文章 ${a.id} 仍使用 blocks，正文应改为 bodyHtml`);
+  if (typeof a.bodyHtml === "string" && sanitizeArticleHtml(a.bodyHtml) !== a.bodyHtml) {
+    warn(`文章 ${a.id} 的 bodyHtml 含未允许的标签或属性，请运行 node tools/normalize-articles.mjs`);
+  }
   if (!catNames.has(a.cat)) warn(`文章 ${a.id} 分类不存在: ${a.cat}`);
   if (a.cat === "省小钱" && !a.series) continue; // 默认 cashback
   if (a.series && !seriesIds.has(a.series)) warn(`文章 ${a.id} 系列不存在: ${a.series}`);

@@ -47,7 +47,7 @@ const SCRIPTS = [
   "data/articles-earn-a.js", "data/articles-earn-b.js",
   "data/articles-big-earn-a.js", "data/articles-big-earn-b.js",
   "data/articles-save-big-a.js", "data/articles-save-big-b.js",
-  "assets/js/app.js", "assets/js/share.js"
+  "assets/js/html-sanitize.js", "assets/js/app.js", "assets/js/share.js"
 ];
 try {
   for (const s of SCRIPTS) {
