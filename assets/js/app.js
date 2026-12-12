@@ -434,17 +434,18 @@
   }
 
   function renderNews() {
-    var items = NEWS.items.filter(function (n) {
+    var items = sortedNews(NEWS.items).filter(function (n) {
       return state.cat === "all" || n.cat === catNameOf(state.cat);
     });
     var notice = NEWS.notice
       ? '<div class="notice"><span>ⓘ</span><span>' + esc(NEWS.notice) + '</span></div>'
       : "";
     return '<section class="section">' +
+      sectionHead('资讯 · ' + items.length + ' 条') +
       notice +
       (items.length
         ? '<div class="news-list">' + items.map(newsCard).join("") + '</div>'
-        : emptyBox("这个分类还没有资讯", "到「我的 → 内容管理」里看看怎么添加。")) +
+        : emptyBox("这个分类还没有资讯", "换个分类看看，或选择「全部」。")) +
     '</section>';
   }
 

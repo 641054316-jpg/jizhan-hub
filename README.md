@@ -52,7 +52,7 @@
 │   ├── articles-big-earn-b.js  # 赚大钱：资产配置 / 投资自己（13 篇）
 │   ├── articles-save-big-a.js  # 省大钱：保险配置 / 养生作息（15 篇）
 │   ├── articles-save-big-b.js  # 省大钱：锻炼健身 / 有害习惯（15 篇）
-│   └── news.js             # 资讯条目
+│   └── news.js             # 资讯简报（官方机构来源，日期倒序，分类筛选）
 ├── docs/
 │   ├── content-roadmap.md  # 内容主干文档
 │   └── series-sop.md       # SOP 与提示词库（每日更新机制）

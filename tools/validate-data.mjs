@@ -77,6 +77,9 @@ for (const a of ALL) {
 // 4. 资讯分类
 for (const n of NEWS.items || []) {
   if (!catNames.has(n.cat)) warn(`资讯分类不存在: ${n.cat} / ${n.title}`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(n.date || ""))) {
+    warn(`资讯日期需为 YYYY-MM-DD（用于倒序排列）: ${n.title}`);
+  }
 }
 
 // 5. 站点配置
