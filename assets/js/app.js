@@ -827,8 +827,6 @@
   /* ---------------- 启动 ---------------- */
 
   if (!location.hash) history.replaceState(null, "", "#/home");
-  var seoBlock = document.getElementById("seo-content");
-  if (seoBlock && seoBlock.parentNode) seoBlock.parentNode.removeChild(seoBlock);
   // ICP 备案号统一由 data/sites.js 的 site.icp 提供，页脚只此一处来源
   var icpLink = document.getElementById("icpLink");
   if (icpLink && SITES.site && SITES.site.icp) icpLink.textContent = SITES.site.icp;

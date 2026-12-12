@@ -1232,6 +1232,14 @@ button {
 }
 
 .seo-content {
+  display: none;
+}
+
+html.no-js .seo-content {
+  display: block;
+}
+
+.seo-content {
   padding: 18px 16px 6px;
   font-size: 13.5px;
   line-height: 1.85;
