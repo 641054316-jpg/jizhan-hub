@@ -116,7 +116,7 @@ function pageHTML(a) {
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${DOMAIN}/${esc(a.cover)}">
 <meta property="article:section" content="${esc(a.cat)}">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.ico?v=20261212">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script defer src="/assets/js/share.js"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
