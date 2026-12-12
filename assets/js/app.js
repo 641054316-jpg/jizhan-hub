@@ -325,7 +325,7 @@
 
     var sites = allSites();
     var hot = sites.filter(function (s) { return s.hot; }).slice(0, 8);
-    var latest = (NEWS.items || []).slice(0, 3);
+    var latest = sortedNews(NEWS.items || []).slice(0, 3);
     var featured = (ARTICLES.articles || []).slice(0, 2);
     var html = "";
 
@@ -452,6 +452,13 @@
   function catNameOf(id) {
     var c = catById(id);
     return c ? c.name : "";
+  }
+
+  // 资讯按日期倒序（date 为 YYYY-MM-DD，字典序即时间序）
+  function sortedNews(list) {
+    return list.slice().sort(function (a, b) {
+      return String(b.date || "").localeCompare(String(a.date || ""));
+    });
   }
 
   function renderMe() {

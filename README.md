@@ -59,6 +59,7 @@
 ├── tools/
 │   ├── gen-images.mjs      # 封面图库生成
 │   ├── gen-static.mjs      # 生成 /a/<id>.html 静态页 + sitemap.xml
+│   ├── test-tabs.mjs       # jsdom Tab 交互冒烟测试（node tools/test-tabs.mjs）
 │   ├── daily-update.mjs    # 每日更新排班（最久未更新的系列优先）
 │   └── validate-data.mjs   # 内容数据校验
 └── favicon.ico
