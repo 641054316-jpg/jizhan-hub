@@ -1,0 +1,10 @@
+.git
+.github
+docs
+tools
+node_modules
+*.md
+*.log
+.DS_Store
+.sealos/*
+!.sealos/nginx.conf

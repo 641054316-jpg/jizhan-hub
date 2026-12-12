@@ -27,7 +27,9 @@ const THEMES = {
   job:      { bg: ["#f59e0b", "#b45309"] },
   gift:     { bg: ["#f43f5e", "#be123c"] },
   write:    { bg: ["#10b981", "#047857"] },
-  coin:     { bg: ["#7c3aed", "#5b21b6"] }
+  coin:     { bg: ["#7c3aed", "#5b21b6"] },
+  shield:   { bg: ["#4338ca", "#312e81"] },
+  heart:    { bg: ["#ef4444", "#b91c1c"] }
 };
 
 // 图标：以简单几何形状绘制，居中，白色系
@@ -170,6 +172,16 @@ function icon(name) {
   <circle cx="506" cy="150" r="34" fill="#fff" opacity=".85"/>
   <path d="M506 134v32M494 142h24" stroke="#7c3aed" stroke-width="8" stroke-linecap="round"/>
   <circle cx="512" cy="310" r="16" fill="#fff" opacity=".4"/>`;
+    case "shield": // 保险保障：盾牌 + 勾
+      return `
+  <path d="M375 128l122 34v98c0 74-49 124-122 154-73-30-122-80-122-154v-98z" fill="#fff"/>
+  <path d="M322 224l36 36 72-78" fill="none" stroke="#4338ca" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="544" cy="150" r="12" fill="#fff" opacity=".5"/>`;
+    case "heart": // 锻炼健康：心形 + 脉搏
+      return `
+  <path d="M375 322c-70-46-116-92-116-147a62 62 0 0 1 116-31 62 62 0 0 1 116 31c0 55-46 101-116 147z" fill="#fff"/>
+  <path d="M298 212h52l18-34 24 64 18-30h44" fill="none" stroke="#b91c1c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="542" cy="150" r="12" fill="#fff" opacity=".55"/>`;
     default:
       return `<circle cx="375" cy="210" r="80" fill="#fff" opacity=".9"/>`;
   }

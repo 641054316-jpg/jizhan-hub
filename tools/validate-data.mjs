@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 集站 Hub · 内容数据校验
+ * 集站 Hub / 盛世普 · 内容数据校验
  * 用法：node tools/validate-data.mjs
  * 校验：JS 语法之外的「内容完整性」——id 唯一、系列归属、封面存在、字段齐全。
  * 新增文章 / 系列后先跑一遍再提交。
@@ -20,6 +20,10 @@ const FILES = [
   "data/articles.js",
   "data/articles-earn-a.js",
   "data/articles-earn-b.js",
+  "data/articles-big-earn-a.js",
+  "data/articles-big-earn-b.js",
+  "data/articles-save-big-a.js",
+  "data/articles-save-big-b.js",
   "data/news.js"
 ];
 FILES.forEach((f) => require(join(root, f)));
@@ -30,7 +34,11 @@ const NEWS = window.NEWS_DATA;
 const ALL = [
   window.ARTICLES_DATA,
   window.ARTICLES_EARN_A,
-  window.ARTICLES_EARN_B
+  window.ARTICLES_EARN_B,
+  window.ARTICLES_BIG_EARN_A,
+  window.ARTICLES_BIG_EARN_B,
+  window.ARTICLES_SAVE_BIG_A,
+  window.ARTICLES_SAVE_BIG_B
 ].flatMap((x) => (x && Array.isArray(x.articles) ? x.articles : []));
 
 const errors = [];
@@ -48,9 +56,11 @@ const ids = ALL.map((a) => a.id);
 const dup = ids.filter((v, i) => ids.indexOf(v) !== i);
 if (dup.length) warn("重复的文章 id: " + [...new Set(dup)].join(", "));
 
-// 2. 必填字段
+// 2. 必填字段 / 分类 / 系列
 for (const a of ALL) {
-  const miss = ["id", "cat", "title", "excerpt", "cover"].filter((k) => !a[k]);
+  const required = ["id", "cat", "title", "excerpt", "cover"];
+  if (!(a.cat === "省小钱" && !a.series)) required.push("series");
+  const miss = required.filter((k) => !a[k]);
   if (miss.length) warn(`文章 ${a.id || "?"} 缺字段: ${miss.join(",")}`);
   if (!Array.isArray(a.blocks) || !a.blocks.length) warn(`文章 ${a.id} 无 blocks`);
   if (!catNames.has(a.cat)) warn(`文章 ${a.id} 分类不存在: ${a.cat}`);
@@ -69,14 +79,17 @@ for (const n of NEWS.items || []) {
   if (!catNames.has(n.cat)) warn(`资讯分类不存在: ${n.cat} / ${n.title}`);
 }
 
-// 5. 空系列提示（不算错误）
+// 5. 站点配置
+if (!SITES.site || !SITES.site.name) warn("data/sites.js 缺少 site 配置（站点名/域名/备案号）");
+
+// 6. 系列统计
 const counts = {};
 for (const a of ALL) {
   const s = seriesOf(a);
   counts[s ? s.id : "(无系列)"] = (counts[s ? s.id : "(无系列)"] || 0) + 1;
 }
 
-console.log("== 集站 Hub 内容校验 ==");
+console.log("== 盛世普 内容校验 ==");
 console.log(`文章总数: ${ALL.length} | 站点总数: ${
   (SITES.categories || []).reduce((n, c) => n + (c.sites || []).length, 0)
 } | 资讯: ${(NEWS.items || []).length} | 系列: ${(SERIES.catalog || []).length}`);

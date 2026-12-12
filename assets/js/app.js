@@ -1,5 +1,5 @@
 /**
- * 集站 Hub · 页面逻辑
+ * 盛世普 · 页面逻辑
  * 纯前端、零依赖：hash 路由 + 本地存储（主题 / 收藏）
  */
 (function () {
@@ -8,9 +8,11 @@
   var SITES = window.SITES_DATA || { categories: [] };
   var NEWS = window.NEWS_DATA || { items: [] };
   var SERIES = window.SERIES_DATA || { catalog: [] };
-  // 合并三个文章数据文件；未写 series 字段的省小钱文章归入 cashback 系列
+  // 合并全部文章数据文件；未写 series 字段的省小钱文章归入 cashback 系列
   var ARTICLES = (function () {
-    var src = [window.ARTICLES_DATA, window.ARTICLES_EARN_A, window.ARTICLES_EARN_B];
+    var src = [window.ARTICLES_DATA, window.ARTICLES_EARN_A, window.ARTICLES_EARN_B,
+      window.ARTICLES_BIG_EARN_A, window.ARTICLES_BIG_EARN_B,
+      window.ARTICLES_SAVE_BIG_A, window.ARTICLES_SAVE_BIG_B];
     var out = [];
     src.forEach(function (s) {
       if (s && Array.isArray(s.articles)) out = out.concat(s.articles);
@@ -462,9 +464,9 @@
 
     return '' +
       '<div class="profile">' +
-        '<div class="profile__avatar">集</div>' +
+        '<div class="profile__avatar">盛</div>' +
         '<div>' +
-          '<div class="profile__name">集站 Hub</div>' +
+          '<div class="profile__name">' + esc((SITES.site && SITES.site.name) || "盛世普") + '</div>' +
           '<div class="profile__sub">' + esc(SITES.vision || "移动端资讯与导航门户") + '</div>' +
         '</div>' +
       '</div>' +
@@ -819,6 +821,8 @@
   /* ---------------- 启动 ---------------- */
 
   if (!location.hash) history.replaceState(null, "", "#/home");
+  var seoBlock = document.getElementById("seo-content");
+  if (seoBlock && seoBlock.parentNode) seoBlock.parentNode.removeChild(seoBlock);
   applyTheme();
   parseHash();
   render();

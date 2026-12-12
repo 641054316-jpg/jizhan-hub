@@ -10,7 +10,12 @@
  * ------------------------------------------------------------------
  */
 window.SITES_DATA = {
-  updatedAt: "2026-12-11",
+  updatedAt: "2026-12-12",
+  site: {
+    name: "盛世普",
+    domain: "shengsipu.com",
+    icp: "京ICP备XXXXXXXX号-1"
+  },
   vision: "消除信息差，让每个人都能过上更有品质的生活",
   categories: [
     {

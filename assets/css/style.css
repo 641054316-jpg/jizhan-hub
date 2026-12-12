@@ -1211,3 +1211,53 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- 页脚与静态内容（SEO / 无 JS 回退） ---------- */
+
+.site-footer {
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  text-align: center;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 1.9;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer a {
+  color: var(--muted);
+}
+
+.seo-content {
+  padding: 18px 16px 6px;
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+.seo-content h1 {
+  font-size: 19px;
+  margin: 8px 0 10px;
+}
+
+.seo-content h2 {
+  font-size: 15.5px;
+  margin: 16px 0 6px;
+}
+
+.seo-content h3 {
+  font-size: 13.5px;
+  margin: 12px 0 4px;
+}
+
+.seo-content p {
+  margin: 0 0 10px;
+}
+
+.seo-content ul {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  color: var(--muted);
+}
