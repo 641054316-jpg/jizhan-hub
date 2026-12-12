@@ -489,20 +489,6 @@
       '</section>' +
 
       '<section class="section">' +
-        sectionHead("内容管理") +
-        '<div class="group">' +
-          '<button class="row" type="button" data-action="edit-sites">' +
-            '<span class="row__label">添加 / 修改站点</span><span class="row__value">data/sites.js</span></button>' +
-          '<button class="row" type="button" data-action="edit-articles">' +
-            '<span class="row__label">添加 / 修改攻略</span><span class="row__value">data/articles.js</span></button>' +
-          '<button class="row" type="button" data-action="edit-news">' +
-            '<span class="row__label">添加 / 修改资讯</span><span class="row__value">data/news.js</span></button>' +
-          '<div class="row"><span class="row__label">数据更新</span>' +
-            '<span class="row__value">' + esc(SITES.updatedAt || "—") + '</span></div>' +
-        '</div>' +
-      '</section>' +
-
-      '<section class="section">' +
         '<div class="group">' +
           '<div class="row"><span class="row__label">收藏数据</span>' +
             '<span class="row__value">仅保存在本机浏览器</span></div>' +
@@ -822,12 +808,6 @@
         saveFav();
         render();
         toast("已清空收藏");
-      } else if (kind === "edit-sites") {
-        toast("编辑 data/sites.js 后刷新页面");
-      } else if (kind === "edit-articles") {
-        toast("编辑 data/articles.js 后刷新页面");
-      } else if (kind === "edit-news") {
-        toast("编辑 data/news.js 后刷新页面");
       }
     }
   });
