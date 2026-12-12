@@ -59,6 +59,16 @@ function seriesOf(a) {
   return a.cat === "省小钱" ? SERIES.catalog.find((s) => s.id === "cashback") : null;
 }
 
+const SHARE_BTNS = [
+  ["native", "微信", "s-wx"], ["xhs", "小红书", "s-xhs"], ["weibo", "微博", "s-wb"],
+  ["qzone", "QQ空间", "s-qq"], ["copy", "复制链接", "s-cp"]
+].map(([k, label, cls]) =>
+  `<button type="button" class="share__btn ${cls}" data-share="${k}">${label}</button>`).join("");
+
+function shareSection(url, title, desc) {
+  return `<section class="section"><div class="share" data-share-root data-share-url="${esc(url)}" data-share-title="${esc(title)}" data-share-desc="${esc(desc)}"><span class="share__label">分享</span>${SHARE_BTNS}</div></section>`;
+}
+
 function pageHTML(a) {
   const ser = seriesOf(a);
   const url = `${DOMAIN}/a/${a.id}.html`;
@@ -108,6 +118,7 @@ function pageHTML(a) {
 <meta property="article:section" content="${esc(a.cat)}">
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/assets/css/style.css">
+<script defer src="/assets/js/share.js"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -124,6 +135,7 @@ function pageHTML(a) {
     <div class="art__tags">${tags}</div>
     ${seriesLink}
     <div class="abody">${blocks}</div>
+    ${shareSection(url, a.title, a.excerpt)}
     ${links ? `<section class="section"><div class="section__head"><h2 class="section__title"><span class="dot"></span>官方入口</h2></div><div class="alinks">${links}</div></section>` : ""}
     ${relatedSection}
   </div>
@@ -132,6 +144,7 @@ function pageHTML(a) {
   <p>© 2026 ${esc(SITE_NAME)} · ${esc(SITES.site && SITES.site.domain || "shengsipu.com")} · 消除信息差，过有品质的生活</p>
   <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">${esc(ICP)}</a></p>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 </body>
 </html>

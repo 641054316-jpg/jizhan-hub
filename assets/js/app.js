@@ -604,6 +604,7 @@
             '" style="color:' + esc(ser.color) + '">所属系列：' + esc(ser.name) + ' ›</a>' : "";
         })() +
         '<div class="abody">' + a.blocks.map(blockHTML).join("") + '</div>' +
+        shareHTML(a) +
         (a.links && a.links.length
           ? '<section class="section">' +
             sectionHead("官方入口") +
@@ -620,6 +621,30 @@
           '</section>'
           : "") +
       '</div>';
+  }
+
+  // 分享条：链接用静态页永久地址（对爬虫与 IM 卡片最友好）
+  function articlePerm(a) {
+    var domain = SITES.site && SITES.site.domain;
+    if (domain) return "https://" + domain + "/a/" + a.id + ".html";
+    return location.origin + location.pathname + "#/article/" + a.id;
+  }
+
+  function shareHTML(a) {
+    return '' +
+      '<section class="section">' +
+        '<div class="share" data-share-root' +
+          ' data-share-url="' + esc(articlePerm(a)) + '"' +
+          ' data-share-title="' + esc(a.title) + '"' +
+          ' data-share-desc="' + esc(a.excerpt) + '">' +
+          '<span class="share__label">分享</span>' +
+          '<button type="button" class="share__btn s-wx" data-share="native">微信</button>' +
+          '<button type="button" class="share__btn s-xhs" data-share="xhs">小红书</button>' +
+          '<button type="button" class="share__btn s-wb" data-share="weibo">微博</button>' +
+          '<button type="button" class="share__btn s-qq" data-share="qzone">QQ空间</button>' +
+          '<button type="button" class="share__btn s-cp" data-share="copy">复制链接</button>' +
+        '</div>' +
+      '</section>';
   }
 
   /* ---------------- 顶栏分类条 ---------------- */

@@ -1,16 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="盛世普">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3d6bff"/>
-      <stop offset="1" stop-color="#4338ca"/>
-    </linearGradient>
-  </defs>
-  <rect width="192" height="192" rx="44" fill="url(#g)"/>
-  <!-- 旭日：向上、普惠 -->
-  <circle cx="96" cy="84" r="32" fill="#fff"/>
-  <path d="M96 30v14M146 58l-12 12M46 58l12 12" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".92"/>
-  <!-- 上升曲线：增长 -->
-  <path d="M38 126h32l12-16h28l12 16h32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-  <!-- 基线：普罗大众的底盘 -->
-  <path d="M52 152h88" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+  <!-- 财神 · 第 6 版（用户选定）：红底官帽笑颜金须 -->
+  <rect width="192" height="192" rx="44" fill="#D2372B"/>
+  <!-- 脸 -->
+  <ellipse cx="96" cy="121" rx="41" ry="33" fill="#F7D8B2"/>
+  <!-- 官帽 -->
+  <path d="M52 80 C52 52 71 36 96 36 C121 36 140 52 140 80 Z" fill="#A32A1F"/>
+  <circle cx="96" cy="38" r="9" fill="#F4C445"/>
+  <rect x="42" y="76" width="108" height="15" rx="7.5" fill="#F4C445"/>
+  <!-- 笑眼 -->
+  <path d="M73 112 Q79 118 85 112" fill="none" stroke="#54241E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M107 112 Q113 118 119 112" fill="none" stroke="#54241E" stroke-width="4" stroke-linecap="round"/>
+  <!-- 笑口 -->
+  <path d="M85 128 Q96 140 107 128 Q96 133 85 128 Z" fill="#54241E"/>
+  <!-- 山羊胡点 -->
+  <ellipse cx="96" cy="142" rx="4" ry="3.5" fill="#54241E"/>
+  <!-- 金须 -->
+  <path d="M66 149 L126 149 C126 164 113 172 96 172 C79 172 66 164 66 149 Z" fill="#F4C445"/>
 </svg>

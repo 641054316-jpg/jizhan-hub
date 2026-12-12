@@ -87,9 +87,20 @@ node tools/gen-static.mjs      # 6b. 重建静态文章页与 sitemap
 - 每篇文章独立静态页 `/a/<id>.html`（含 Article JSON-LD、canonical、OG 标签）
 - 首页含 WebSite/Organization JSON-LD、canonical、OG；无 JS 也有完整静态内容
 - `robots.txt` + `sitemap.xml`（110+ URL）+ `llms.txt`（AI 搜索引擎引用）
-- 首页页脚含 ICP 备案号（`data/sites.js` 的 `site.icp`，上线前替换为真实备案号）
+- 页脚含 ICP 备案号「粤ICP备2026182956号-1」（单一数据源 `data/sites.js` 的 `site.icp`）
+- 浏览器标签：盛世普·生财有道·消除信息差；站点图标为「财神」版（SVG + 192/512 PNG + favicon.ico）
+
+## 文章分享
+
+每篇文章底部有分享条（SPA 与静态页一致），逻辑在 `assets/js/share.js`：
+
+- 微信：系统分享面板；微信内置浏览器提示「右上角 ··· 转发」
+- 小红书：复制「标题 + 摘要 + 链接」，粘贴发布
+- 微博 / QQ空间：官方分享端点弹窗
+- 复制链接：分享地址用静态页永久链接 `https://shengsipu.com/a/<id>.html`
 
 ## 部署
 
-纯静态文件。线上通过 nginx 容器镜像部署（`.sealos/` 下 Dockerfile + nginx.conf），
+纯静态文件。线上通过 nginx 容器镜像部署（`.sealos/` 下 Dockerfile.site + nginx-site.conf，
+配置在独立路径由 CMD 显式加载，绕开平台 ConfigMap 对 /etc/nginx/nginx.conf 的挂载覆盖），
 更新流程：改内容 → `gen-static.mjs` → 提交 → 构建镜像 → ship_update。
