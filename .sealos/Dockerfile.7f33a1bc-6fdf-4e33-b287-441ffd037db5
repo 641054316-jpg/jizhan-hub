@@ -1,0 +1,17 @@
+# sealos-net: package mirrors (generated from .sealos/Dockerfile.site); do not edit
+# 盛世普（shengsipu.com）静态站点镜像
+# 说明：平台会把旧的 ConfigMap 挂载到 /etc/nginx/nginx.conf（覆盖镜像内同名文件），
+# 因此站点配置放在独立路径 /etc/nginx/site-nginx.conf，并用 CMD 显式加载，
+# 彻底绕开挂载覆盖问题。
+FROM nginx:1.27-alpine
+
+RUN rm -rf /usr/share/nginx/html/*
+
+COPY .sealos/nginx-site.conf /etc/nginx/site-nginx.conf
+COPY index.html favicon.ico robots.txt sitemap.xml llms.txt manifest.webmanifest /usr/share/nginx/html/
+COPY assets /usr/share/nginx/html/assets
+COPY data /usr/share/nginx/html/data
+COPY a /usr/share/nginx/html/a
+
+EXPOSE 80
+CMD ["nginx", "-c", "/etc/nginx/site-nginx.conf", "-g", "daemon off;"]

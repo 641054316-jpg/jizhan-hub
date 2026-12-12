@@ -8,3 +8,4 @@ node_modules
 .DS_Store
 .sealos/*
 !.sealos/nginx.conf
+!.sealos/nginx-site.conf
