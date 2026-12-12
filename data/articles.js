@@ -6,6 +6,7 @@
  *
  * 正文来源是 bodyHtml（超文本），不要手改生成后的 /a/<id>.html。
  * 版式：p / h3 / ul / div.steps / div.atip / div.awarn / div.aquote。
+ * 还可放 img（站内 / 路径或 https）、video（mp4/webm）、链接、div.token 口令块。见 docs/content-roadmap.md。
  * 改完运行：node tools/normalize-articles.mjs && node tools/validate-data.mjs && node tools/gen-static.mjs
  * links: 文末「官方入口」，url 会在新窗口打开。
  * ------------------------------------------------------------------

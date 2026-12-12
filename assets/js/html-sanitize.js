@@ -3,7 +3,8 @@
  * ------------------------------------------------------------------
  * 浏览器与 Node 共用这一份（无第三方依赖）。
  * 站内详情和 tools/gen-static.mjs 都先经过 sanitizeArticleHtml，再插入页面。
- * 只保留排版标签；script、事件属性、javascript: 链接会被去掉。
+ * 保留排版、安全图片、自托管 mp4/webm、链接和口令块。
+ * script、事件属性、javascript: 链接和 iframe 嵌入会被去掉。
  * ------------------------------------------------------------------
  */
 (function (root) {
@@ -14,20 +15,22 @@
     ul: 1, ol: 1, li: 1,
     strong: 1, em: 1, b: 1, i: 1,
     a: 1, br: 1, blockquote: 1,
-    div: 1, span: 1
+    div: 1, span: 1,
+    img: 1, video: 1, source: 1, button: 1
   };
 
   var CLASS_OK = {
-    div: { steps: 1, step: 1, atip: 1, awarn: 1, aquote: 1 },
-    span: { step__no: 1, step__text: 1 }
+    div: { steps: 1, step: 1, atip: 1, awarn: 1, aquote: 1, token: 1 },
+    span: { step__no: 1, step__text: 1, token__text: 1 },
+    button: { token__copy: 1 }
   };
 
-  // 整段丢弃（含内部文本），避免脚本或嵌入内容漏出来
+  // 整段丢弃（含内部文本）。video 不在这里：只允许自托管 mp4/webm，不允许 iframe。
   var DROP = {
     script: 1, style: 1, iframe: 1, object: 1, embed: 1, noscript: 1,
     noembed: 1, template: 1, textarea: 1, title: 1, svg: 1, math: 1,
     link: 1, meta: 1, base: 1, frame: 1, frameset: 1, applet: 1,
-    xml: 1, head: 1, plaintext: 1, xmp: 1, video: 1, audio: 1, canvas: 1
+    xml: 1, head: 1, plaintext: 1, xmp: 1, audio: 1, canvas: 1
   };
 
   var VOID = {
@@ -232,11 +235,20 @@
     return kept.join(" ");
   }
 
+  function hasDotSegment(url) {
+    var path = String(url).split("#")[0].split("?")[0].split("/");
+    var i;
+    for (i = 0; i < path.length; i++) {
+      if (path[i] === "." || path[i] === "..") return true;
+    }
+    return false;
+  }
+
   function safeHref(raw) {
     var decoded = decodeBasicEntities(String(raw || ""));
     var trimmed = decoded.replace(/[\u0000-\u001F\u007F]+/g, "").replace(/^\s+|\s+$/g, "");
     var probe, colon, proto;
-    if (!trimmed || trimmed.indexOf("\\") !== -1) return null;
+    if (!trimmed || trimmed.indexOf("\\") !== -1 || hasDotSegment(trimmed)) return null;
     probe = trimmed.replace(/[\u0000-\u0020\u007F-\u009F\u200B-\u200D\uFEFF]+/g, "").toLowerCase();
     if (probe.indexOf("javascript:") === 0 || probe.indexOf("data:") === 0 ||
         probe.indexOf("vbscript:") === 0 || probe.indexOf("file:") === 0 ||
@@ -250,13 +262,73 @@
     return trimmed;
   }
 
-  function renderOpen(tag) {
-    var href, cls;
+  // 图片和视频只收站内绝对路径（/assets/...）或 https，这样 / 和 /a/<id>.html 都能打开。
+  function safeAssetUrl(raw) {
+    var decoded = decodeBasicEntities(String(raw || ""));
+    var trimmed = decoded.replace(/[\u0000-\u001F\u007F]+/g, "").replace(/^\s+|\s+$/g, "");
+    var probe;
+    if (!trimmed || trimmed.indexOf("\\") !== -1 || hasDotSegment(trimmed)) return null;
+    probe = trimmed.replace(/[\u0000-\u0020\u007F-\u009F\u200B-\u200D\uFEFF]+/g, "").toLowerCase();
+    if (probe.indexOf("javascript:") === 0 || probe.indexOf("data:") === 0 ||
+        probe.indexOf("vbscript:") === 0 || probe.indexOf("file:") === 0 ||
+        probe.indexOf("blob:") === 0) return null;
+    if (trimmed.indexOf("//") === 0) return null;
+    if (trimmed.charAt(0) === "/") return trimmed;
+    if (probe.indexOf("https:") === 0) return trimmed;
+    return null;
+  }
+
+  function videoType(url) {
+    var path = String(url).split("#")[0].split("?")[0].toLowerCase();
+    if (path.length >= 4 && path.substring(path.length - 4) === ".mp4") return "video/mp4";
+    if (path.length >= 5 && path.substring(path.length - 5) === ".webm") return "video/webm";
+    return "";
+  }
+
+  function safeVideoUrl(raw) {
+    var url = safeAssetUrl(raw);
+    if (!url || !videoType(url)) return "";
+    return url;
+  }
+
+  function stackHas(stack, name) {
+    var i;
+    for (i = stack.length - 1; i >= 0; i--) if (stack[i] === name) return true;
+    return false;
+  }
+
+  function renderOpen(tag, stack) {
+    var href, cls, src, poster, vtype;
     if (tag.name === "br") return "<br>";
     if (tag.name === "a") {
       href = safeHref(tag.attrs.href || "");
       if (!href) return "";
       return "<a href=\"" + escAttr(href) + "\" rel=\"noopener noreferrer\">";
+    }
+    if (tag.name === "img") {
+      src = safeAssetUrl(tag.attrs.src || "");
+      if (!src) return "";
+      return "<img src=\"" + escAttr(src) + "\" alt=\"" + escAttr(tag.attrs.alt || "") + "\">";
+    }
+    if (tag.name === "video") {
+      src = safeVideoUrl(tag.attrs.src || "");
+      poster = safeAssetUrl(tag.attrs.poster || "");
+      var open = "<video controls playsinline preload=\"metadata\"";
+      if (src) open += " src=\"" + escAttr(src) + "\"";
+      if (poster) open += " poster=\"" + escAttr(poster) + "\"";
+      return open + ">";
+    }
+    if (tag.name === "source") {
+      if (!stackHas(stack, "video")) return "";
+      src = safeVideoUrl(tag.attrs.src || "");
+      vtype = src ? videoType(src) : "";
+      if (!src || !vtype) return "";
+      return "<source src=\"" + escAttr(src) + "\" type=\"" + vtype + "\">";
+    }
+    if (tag.name === "button") {
+      cls = filterClass("button", tag.attrs["class"] || "");
+      if (cls !== "token__copy") return "";
+      return "<button type=\"button\" class=\"token__copy\" data-copy-token>";
     }
     if (tag.name === "div" || tag.name === "span") {
       cls = filterClass(tag.name, tag.attrs["class"] || "");
@@ -308,7 +380,7 @@
       }
       if (VOID[tag.name] || tag.self) {
         if (ALLOWED[tag.name]) {
-          open = renderOpen(tag);
+          open = renderOpen(tag, stack);
           if (open) {
             out.push(open);
             if (tag.self && !VOID[tag.name]) out.push("</" + tag.name + ">");
@@ -317,7 +389,7 @@
         continue;
       }
       if (!ALLOWED[tag.name]) continue;
-      open = renderOpen(tag);
+      open = renderOpen(tag, stack);
       if (!open) continue;
       out.push(open);
       stack.push(tag.name);

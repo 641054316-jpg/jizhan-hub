@@ -21,14 +21,24 @@
 
   function legacyCopy(text, done) {
     var ta = document.createElement("textarea");
+    var ok = false;
     ta.value = text;
     ta.setAttribute("readonly", "");
     ta.style.position = "fixed";
-    ta.style.left = "-9999px";
+    ta.style.top = "0";
+    ta.style.left = "0";
+    ta.style.width = "1px";
+    ta.style.height = "1px";
+    ta.style.fontSize = "16px";
+    ta.style.opacity = "0";
     document.body.appendChild(ta);
+    ta.focus();
     ta.select();
-    try { document.execCommand("copy"); done(); } catch (e) { /* ignore */ }
+    try { ta.setSelectionRange(0, ta.value.length); } catch (e) { /* 部分旧内核对只读框会抛 */ }
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
     document.body.removeChild(ta);
+    if (ok) done();
+    else toast("复制失败，请长按文字手动复制");
   }
 
   function copyText(text, done) {
@@ -51,7 +61,21 @@
     window.open(u, "_blank", "noopener,width=640,height=560");
   }
 
+  function copyToken(btn) {
+    var box = btn.closest(".token");
+    var textEl = box ? box.querySelector(".token__text") : null;
+    var text = textEl ? String(textEl.textContent || "").replace(/^\s+|\s+$/g, "") : "";
+    if (!text) { toast("没有可复制的口令"); return; }
+    copyText(text, function () { toast("口令已复制"); });
+  }
+
   function handleClick(e) {
+    var tokenBtn = e.target.closest("[data-copy-token]");
+    if (tokenBtn) {
+      e.preventDefault();
+      copyToken(tokenBtn);
+      return;
+    }
     var btn = e.target.closest("[data-share]");
     if (!btn) return;
     e.preventDefault();

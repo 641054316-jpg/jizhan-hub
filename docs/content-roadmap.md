@@ -79,8 +79,12 @@
 | 小贴士 | `<div class="atip">💡 …</div>` |
 | 避坑 | `<div class="awarn">⚠️ …</div>` |
 | 金句 | `<div class="aquote">…</div>` |
+| 步骤截图 | `<img src="/assets/img/step.png" alt="这一步的界面">`，可放在 `step__text` 里或步骤块后面。地址用 `/` 开头的站内路径或 `https` |
+| 步骤视频 | `<video controls src="/assets/video/step.mp4"></video>`。只收站内或 `https` 的 `.mp4` / `.webm`，不要用 iframe |
+| 正文链接 | `<a href="https://官方地址">文字</a>` 或 `<a href="/a/文章id.html">文字</a>`。站内详情和静态页都是普通链接 |
+| 可复制口令 | `<div class="token"><span class="token__text">口令原文</span><button type="button" class="token__copy">复制</button></div>`。不要写 onclick，复制由页面统一处理 |
 
-链接只保留 `http` / `https`。`strong`、`em`、`br`、`blockquote` 也可以。
+图片和视频地址不要用 `http`、`javascript:`、`data:` 或外站 iframe。`strong`、`em`、`br`、`blockquote` 也可以。
 清洗后的正文会原样进入站内详情和 `/a/<id>.html`。
 
 ### 2. 语气与格式

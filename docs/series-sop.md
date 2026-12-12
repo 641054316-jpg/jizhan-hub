@@ -117,7 +117,7 @@
 **改写输出规则**：
 
 - 输入：选题 + 平台官方规则要点（自己核对）；
-- 输出：按正文 HTML 成文（p / h3 / ul / steps / atip / awarn / aquote，见 content-roadmap），600-900 字；
+- 输出：按正文 HTML 成文（p / h3 / ul / steps / atip / awarn / aquote，需要时加截图、mp4/webm、链接、口令块，见 content-roadmap），600-900 字；
 - 标题可带 emoji，正文不带；口语短句，段落 ≤3 行；
 - 每篇必含：1 个 steps、1 个 tip、1 个 warn、1 个 quote（缺项即不合格）。
 
