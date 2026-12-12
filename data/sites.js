@@ -14,7 +14,7 @@ window.SITES_DATA = {
   site: {
     name: "盛世普",
     domain: "shengsipu.com",
-    icp: "京ICP备XXXXXXXX号-1"
+    icp: "粤ICP备2026182956号-1"
   },
   vision: "消除信息差，让每个人都能过上更有品质的生活",
   categories: [
