@@ -7,7 +7,16 @@
 
   var SITES = window.SITES_DATA || { categories: [] };
   var NEWS = window.NEWS_DATA || { items: [] };
-  var ARTICLES = window.ARTICLES_DATA || { articles: [] };
+  var SERIES = window.SERIES_DATA || { catalog: [] };
+  // 合并三个文章数据文件；未写 series 字段的省小钱文章归入 cashback 系列
+  var ARTICLES = (function () {
+    var src = [window.ARTICLES_DATA, window.ARTICLES_EARN_A, window.ARTICLES_EARN_B];
+    var out = [];
+    src.forEach(function (s) {
+      if (s && Array.isArray(s.articles)) out = out.concat(s.articles);
+    });
+    return { articles: out };
+  })();
   var KEY_THEME = "jzhub.theme";
   var KEY_FAV = "jzhub.fav";
 
@@ -28,6 +37,7 @@
     query: "",
     cat: "all",
     artId: null,
+    seriesId: null,
     fav: readJSON(KEY_FAV, []),
     theme: localStorage.getItem(KEY_THEME) || "auto"
   };
@@ -82,6 +92,18 @@
     return null;
   }
 
+  function seriesById(id) {
+    for (var i = 0; i < SERIES.catalog.length; i++) {
+      if (SERIES.catalog[i].id === id) return SERIES.catalog[i];
+    }
+    return null;
+  }
+
+  function seriesOf(a) {
+    if (a.series) return seriesById(a.series);
+    return a.cat === "省小钱" ? seriesById("cashback") : null;
+  }
+
   function articleById(id) {
     for (var i = 0; i < ARTICLES.articles.length; i++) {
       if (ARTICLES.articles[i].id === id) return ARTICLES.articles[i];
@@ -91,6 +113,13 @@
 
   function articlesOf(catName) {
     return ARTICLES.articles.filter(function (a) { return a.cat === catName; });
+  }
+
+  function articlesInSeries(seriesId) {
+    return ARTICLES.articles.filter(function (a) {
+      var ser = seriesOf(a);
+      return ser && ser.id === seriesId;
+    });
   }
 
   // 由名称生成稳定的柔和底色，用作站点图标
@@ -172,7 +201,9 @@
     var nq = normalize(q);
     if (!nq) return [];
     return ARTICLES.articles.filter(function (a) {
-      return normalize(a.title + a.excerpt + a.cat + (a.tags || []).join("")).indexOf(nq) !== -1;
+      var ser = seriesOf(a);
+      return normalize(a.title + a.excerpt + a.cat + (ser ? ser.name : "") +
+        (a.tags || []).join("")).indexOf(nq) !== -1;
     });
   }
 
@@ -221,6 +252,7 @@
   }
 
   function articleCard(a) {
+    var ser = seriesOf(a);
     return '' +
       '<a class="art" href="#/article/' + esc(a.id) + '">' +
         '<div class="art__cover"><img src="' + esc(a.cover) + '" alt="" loading="lazy"></div>' +
@@ -233,7 +265,9 @@
           '</div>' +
           '<h3 class="art__title">' + esc(a.title) + '</h3>' +
           '<p class="art__excerpt">' + esc(a.excerpt) + '</p>' +
-          '<div class="art__tags">' + (a.tags || []).map(function (t) {
+          '<div class="art__tags">' + (ser
+            ? '<span class="seriestag" style="color:' + esc(ser.color) + '">' + esc(ser.name) + '</span>'
+            : "") + (a.tags || []).map(function (t) {
             return '<span>' + esc(t) + '</span>';
           }).join("") + '</div>' +
         '</div>' +
@@ -249,10 +283,11 @@
       '</div>';
   }
 
-  function sectionHead(title, moreHref, moreText) {
+  function sectionHead(title, moreHref, moreText, color) {
+    var dotStyle = color ? ' style="background:' + esc(color) + '"' : "";
     return '' +
       '<div class="section__head">' +
-        '<h2 class="section__title"><span class="dot"></span>' + esc(title) + '</h2>' +
+        '<h2 class="section__title"><span class="dot"' + dotStyle + '></span>' + esc(title) + '</h2>' +
         (moreHref ? '<a class="section__more" href="' + moreHref + '">' + esc(moreText || "全部") + ' ›</a>' : "") +
       '</div>';
   }
@@ -493,12 +528,50 @@
     var items = ARTICLES.articles.filter(function (a) {
       return state.cat === "all" || a.cat === catNameOf(state.cat);
     });
-    return '<section class="section">' +
-      sectionHead('省钱攻略 · ' + items.length) +
-      (items.length
-        ? '<div class="art-list">' + items.map(articleCard).join("") + '</div>'
-        : emptyBox("这个分类还没有攻略", "稍后再来看看，或先逛逛分类页的站点。")) +
-    '</section>';
+    var head = '攻略 · ' + items.length +
+      (state.cat === "all" ? "" : ' · ' + (catNameOf(state.cat) || ""));
+    var html = '<section class="section">' + sectionHead(head) + '</section>';
+    if (!items.length) {
+      return html + emptyBox("这个分类还没有攻略", "稍后再来看看，或先逛逛分类页的站点。");
+    }
+    // 按系列分组（主干结构），系列内按数据文件顺序排列
+    SERIES.catalog.forEach(function (s) {
+      var list = items.filter(function (a) {
+        var ser = seriesOf(a);
+        return ser && ser.id === s.id;
+      });
+      if (!list.length) return;
+      html += '<section class="section">' +
+        sectionHead(s.name + ' · ' + list.length, "#/series/" + s.id, "系列页", s.color) +
+        '<div class="art-list">' + list.map(articleCard).join("") + '</div>' +
+      '</section>';
+    });
+    var misc = items.filter(function (a) { return !seriesOf(a); });
+    if (misc.length) {
+      html += '<section class="section">' +
+        sectionHead('其他攻略 · ' + misc.length) +
+        '<div class="art-list">' + misc.map(articleCard).join("") + '</div>' +
+      '</section>';
+    }
+    return html;
+  }
+
+  function renderSeries() {
+    var s = state.seriesId ? seriesById(state.seriesId) : null;
+    if (!s) return renderArticles();
+    var list = articlesInSeries(s.id);
+    return '' +
+      '<div class="cathead" style="--cat-color:' + esc(s.color || "#2b6ef5") + '">' +
+        '<div class="cathead__tag">' + esc(s.tagline || "系列") + '</div>' +
+        '<h2 class="cathead__name">' + esc(s.name) + '</h2>' +
+        '<p class="cathead__desc">' + esc(s.desc || "") + '</p>' +
+      '</div>' +
+      '<section class="section">' +
+        sectionHead('系列文章 · ' + list.length) +
+        (list.length
+          ? '<div class="art-list">' + list.map(articleCard).join("") + '</div>'
+          : emptyBox("这个系列还没有文章", "回攻略列表看看其他系列。")) +
+      '</section>';
   }
 
   function renderArticle() {
@@ -523,6 +596,11 @@
         '<div class="art__tags">' + (a.tags || []).map(function (t) {
           return '<span>' + esc(t) + '</span>';
         }).join("") + '</div>' +
+        (function () {
+          var ser = seriesOf(a);
+          return ser ? '<a class="serlink" href="#/series/' + esc(ser.id) +
+            '" style="color:' + esc(ser.color) + '">所属系列：' + esc(ser.name) + ' ›</a>' : "";
+        })() +
         '<div class="abody">' + a.blocks.map(blockHTML).join("") + '</div>' +
         (a.links && a.links.length
           ? '<section class="section">' +
@@ -546,7 +624,7 @@
 
   function renderChips() {
     var show = state.route === "home" || state.route === "cats" ||
-      state.route === "news" || state.route === "articles";
+      state.route === "news" || state.route === "articles" || state.route === "series";
     if (!show) {
       els.chips.hidden = true;
       return;
@@ -568,6 +646,7 @@
   /* ---------------- 路由 ---------------- */
 
   function parseHash() {
+    state.seriesId = null;
     var h = location.hash.replace(/^#\/?/, "");
     var parts = h.split("/").filter(Boolean);
     var route = parts[0] || "home";
@@ -580,6 +659,10 @@
     } else if (route === "articles") {
       state.artId = null;
       state.cat = parts[1] && catById(parts[1]) ? parts[1] : "all";
+    } else if (route === "series") {
+      state.cat = "all";
+      state.seriesId = parts[1] && seriesById(parts[1]) ? parts[1] : null;
+      if (!state.seriesId) state.route = "articles";
     } else if (route === "article") {
       state.artId = parts[1] || null;
       if (!articleById(state.artId)) {
@@ -598,13 +681,17 @@
     else if (state.route === "cats") html = renderCats();
     else if (state.route === "news") html = renderNews();
     else if (state.route === "articles") html = renderArticles();
+    else if (state.route === "series") html = renderSeries();
     else if (state.route === "article") html = renderArticle();
     else html = renderMe();
 
     els.main.innerHTML = html;
     renderChips();
 
-    var routeForTab = state.route === "article" ? "articles" : state.route;
+    var routeForTab = state.route;
+    if (routeForTab === "article" || routeForTab === "articles" || routeForTab === "series") {
+      routeForTab = "cats"; // 攻略内容归在「分类」语境下
+    }
     Array.prototype.forEach.call(els.tabbar.querySelectorAll(".tab"), function (tab) {
       tab.classList.toggle("is-active", tab.dataset.tab === routeForTab);
     });
@@ -662,6 +749,10 @@
     }
     if (state.route === "articles") {
       history.replaceState(null, "", id === "all" ? "#/articles" : "#/articles/" + id);
+    }
+    if (state.route === "series") {
+      navigate(id === "all" ? "/articles" : "/articles/" + id);
+      return;
     }
     render();
   });

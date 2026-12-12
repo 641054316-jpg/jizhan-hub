@@ -8,10 +8,22 @@
 
 | 分类 | 定位 | 内容 |
 | --- | --- | --- |
-| **赚小钱** | 副业 · 零散收入 | 接单平台、出闲置、内容变现，先跑通一次完整收入闭环 |
+| **赚小钱** | 副业 · 零散收入 | 官方任务、AI 数据众包、同城配送、日结兼职、内容变现、APP 网赚辨别 |
 | **省小钱** | 返利 · 比价 · 优惠 | 购物返利、外卖红包、酒店比价、历史价格查询 |
 | **赚大钱** | 长期理财 · 自我增值 | 指数定投、资产配置、技能与通识课程 |
 | **省大钱** | 保险 · 风险兜底 | 重疾险、医疗险、医保查询与投保避坑 |
+
+## 内容主干：分类 → 系列 → 文章
+
+攻略内容按三级组织，保证栏目可以长期扩展而不乱：
+
+- **分类**：四大分类（`data/sites.js`）
+- **系列**：选题方向（`data/series.js`），当前 7 个：电商返利、官方任务中心、
+  AI 数据众包、同城众包配送、日结与短期工、内容创作变现、APP 网赚与辨别
+- **文章**：图文攻略（`data/articles*.js`），通过 `series` 字段归入系列
+
+架构、选题池、写作规范与更新流程的完整说明见 **`docs/content-roadmap.md`**——
+这是内容运营的主干文档，新增文章前先读它。
 
 ## 目录结构
 
@@ -22,16 +34,20 @@
 ├── assets/
 │   ├── css/style.css       # 全部样式（含深色模式、安全区适配）
 │   ├── js/app.js           # hash 路由 + 渲染 + 收藏 / 主题
+│   ├── img/                # 攻略封面图库（16 张可复用 SVG）
 │   └── icon.svg            # 站点图标
-└── data/
-    ├── sites.js            # 站点清单与四大分类 ← 日常主要改这个
-    ├── articles.js         # 省小钱攻略文章（图文详情页）
-    └── news.js             # 资讯条目
-```
-
-```
-assets/img/               # 攻略封面图库（10 张可复用 SVG）
-tools/gen-images.mjs      # 图库生成脚本：node tools/gen-images.mjs
+├── data/
+│   ├── sites.js            # 站点清单与四大分类
+│   ├── series.js           # 攻略系列目录（内容主干）
+│   ├── articles.js         # 省小钱攻略（电商返利系列，20 篇）
+│   ├── articles-earn-a.js  # 赚小钱：官方任务 / AI 众包 / 外卖众包（15 篇）
+│   ├── articles-earn-b.js  # 赚小钱：日结兼职 / 内容创作 / APP 网赚（15 篇）
+│   └── news.js             # 资讯条目
+├── docs/
+│   └── content-roadmap.md  # 内容主干文档：架构、选题池、写作规范、更新流程
+└── tools/
+    ├── gen-images.mjs      # 图库生成脚本
+    └── validate-data.mjs   # 内容数据校验脚本
 ```
 
 ## 本地预览
@@ -74,19 +90,20 @@ python3 -m http.server 8080
 
 ### 加一篇攻略文章
 
-编辑 `data/articles.js`，在 `articles` 数组里加一条：
+编辑对应数据文件（省小钱 → `data/articles.js`；赚小钱 → `articles-earn-a/b.js`）：
 
 ```js
 {
   id: "唯一英文短名",        // 用于 URL：#/article/<id>
-  cat: "省小钱",            // 目前攻略集中在省小钱，其他分类可扩展
+  cat: "省小钱",            // 必须是四大分类名之一
+  series: "cashback",       // 系列 id（见 data/series.js）；省小钱默认 cashback
   cover: "assets/img/cover-shopping.svg",  // 复用图库里的封面
   date: "12-11",
   read: "3 分钟",
   tags: ["淘宝", "官方返利"],
   title: "标题（可带 emoji）",
   excerpt: "列表里显示的两句摘要",
-  links: [{ name: "官方入口名", url: "https://..." }],
+  links: [{ name: "官方入口名", url: "https://..." }],  // 只给官方入口
   blocks: [
     { t: "p",    text: "段落" },
     { t: "h",    text: "小标题" },
@@ -99,34 +116,32 @@ python3 -m http.server 8080
 }
 ```
 
-封面图直接复用 `assets/img/` 下已有的 10 张 SVG（shopping / food / travel /
-taxi / train / pay / vip / coupon / cashback / grid），改图只需运行
-`node tools/gen-images.mjs` 重新生成。
+封面图复用 `assets/img/` 下 16 张 SVG（shopping / food / travel / taxi / train /
+pay / vip / coupon / cashback / grid / data / rider / job / gift / write / coin），
+需要新主题时改 `tools/gen-images.mjs` 后运行 `node tools/gen-images.mjs`。
 
-### 改分类
+### 加一个新系列
 
-在 `data/sites.js` 的 `categories` 里调整。每项包含：
+1. 在 `data/series.js` 的 `catalog` 里加一项：`id`、`name`、`tagline`、`desc`、`color`；
+2. 新文章的 `series` 字段写这个 id；
+3. 在 `docs/content-roadmap.md` 的系列表里登记选题池。
 
-- `id` 用于 URL（`#/cats/<id>`，如 `earn-small`）
-- `name` 分类名（顶部筛选条与资讯分类都用它）
-- `tagline` 一句话定位，显示在分类卡片上
-- `desc` 2-3 句说明，显示在分类页头
-- `color` 主题色，用于左侧色条与标签
-- `sites` 站点数组
+### 提交前校验
 
-### 改愿景
-
-首页顶部那句愿景来自 `data/sites.js` 的 `vision` 字段，改它即可。
+```bash
+node tools/validate-data.mjs   # 数据完整性：id 唯一、系列归属、封面存在、字段齐全
+```
 
 ## 功能
 
 - 底部四栏导航：首页 / 分类 / 资讯 / 我的
-- 首页：愿景 + 四大分类卡片 + 推荐站点 + 最新资讯
-- 攻略模块：图文文章列表 + 详情页（小红书/公众号风格），可在分类页与搜索中命中
-- 顶部分类横向筛选 + 实时搜索（站点与资讯一起搜）
+- 首页：愿景 + 四大分类卡片 + 推荐站点 + 省钱攻略 + 最新资讯
+- 攻略模块：50 篇图文文章，攻略列表页按系列分组，系列有独立页
+- 文章详情：封面、步骤编号、贴士 / 避坑高亮、文末官方入口、相关推荐
+- 顶部分类横向筛选 + 实时搜索（站点、攻略、资讯一起搜）
 - 站点卡片可收藏，收藏保存在浏览器 localStorage
 - 深色 / 浅色 / 跟随系统三档外观
-- iPhone 刘海与��全区适配，支持添加到主屏（PWA manifest）
+- iPhone 刘海与安全区适配，支持添加到主屏（PWA manifest）
 
 ## 部署
 

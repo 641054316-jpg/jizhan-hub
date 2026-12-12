@@ -21,7 +21,13 @@ const THEMES = {
   pay:      { bg: ["#8b5cf6", "#6432cf"] },
   vip:      { bg: ["#f0a72e", "#d4820e"] },
   coupon:   { bg: ["#12a594", "#0d8578"] },
-  grid:     { bg: ["#2b6ef5", "#2456c4"] }
+  grid:     { bg: ["#2b6ef5", "#2456c4"] },
+  data:     { bg: ["#6366f1", "#4f46e5"] },
+  rider:    { bg: ["#06b6d4", "#0891b2"] },
+  job:      { bg: ["#f59e0b", "#b45309"] },
+  gift:     { bg: ["#f43f5e", "#be123c"] },
+  write:    { bg: ["#10b981", "#047857"] },
+  coin:     { bg: ["#7c3aed", "#5b21b6"] }
 };
 
 // 图标：以简单几何形状绘制，居中，白色系
@@ -116,6 +122,54 @@ function icon(name) {
     <rect x="322" y="240" width="86" height="14" rx="7" opacity=".25"/>
   </g>
   <circle cx="540" cy="160" r="14" fill="#fff" opacity=".5"/>`;
+    case "data": // 数据标注：标注框 + 拾取光标
+      return `
+  <rect x="250" y="150" width="120" height="90" rx="14" fill="#fff"/>
+  <rect x="390" y="150" width="120" height="90" rx="14" fill="#fff" opacity=".75"/>
+  <rect x="320" y="260" width="120" height="90" rx="14" fill="#fff" opacity=".55"/>
+  <path d="M370 195h50M370 220h34" stroke="#6366f1" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+  <path d="M500 130l56 56" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="556" cy="196" r="14" fill="#fff" opacity=".85"/>
+  <path d="M236 356h60" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".5"/>`;
+    case "rider": // 众包骑手：电动车 + 外卖箱
+      return `
+  <path d="M262 300a34 34 0 1 1 0-68l14-58h96l28 56" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="262" cy="304" r="26" fill="#fff"/>
+  <circle cx="452" cy="304" r="26" fill="#fff"/>
+  <rect x="392" y="140" width="92" height="70" rx="14" fill="#fff"/>
+  <path d="M438 158v34M420 175h36" stroke="#0891b2" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="236" cy="150" r="10" fill="#fff" opacity=".5"/>`;
+    case "job": // 日结兼职：工具箱 + 勾
+      return `
+  <rect x="250" y="210" width="250" height="150" rx="20" fill="#fff"/>
+  <path d="M320 210v-26a26 26 0 0 1 26-26h58a26 26 0 0 1 26 26v26" fill="none" stroke="#fff" stroke-width="14"/>
+  <rect x="250" y="258" width="250" height="26" fill="#f59e0b" opacity=".25"/>
+  <path d="M330 316l22 22 40-44" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="540" cy="160" r="12" fill="#fff" opacity=".55"/>`;
+    case "gift": // 官方活动任务：礼盒
+      return `
+  <rect x="270" y="200" width="210" height="160" rx="18" fill="#fff"/>
+  <rect x="258" y="160" width="234" height="52" rx="14" fill="#fff" opacity=".92"/>
+  <path d="M375 160v200" stroke="#f43f5e" stroke-width="16"/>
+  <path d="M375 160c-40-8-56-48-28-62 22-11 34 24 28 62zM375 160c40-8 56-48 28-62-22-11-34 24-28 62z" fill="#fff" opacity=".85"/>
+  <circle cx="540" cy="150" r="12" fill="#fff" opacity=".55"/>`;
+    case "write": // 内容创作：文档 + 铅笔
+      return `
+  <rect x="250" y="130" width="190" height="250" rx="18" fill="#fff"/>
+  <path d="M282 180h126M282 220h126M282 260h86" stroke="#10b981" stroke-width="11" stroke-linecap="round" opacity=".7"/>
+  <g transform="rotate(38 470 250)">
+    <rect x="440" y="190" width="60" height="150" rx="10" fill="#fff"/>
+    <path d="M465 165h10l15 25h-40z" fill="#fff"/>
+  </g>
+  <circle cx="560" cy="140" r="10" fill="#fff" opacity=".6"/>`;
+    case "coin": // 网赚任务：金币
+      return `
+  <circle cx="350" cy="220" r="96" fill="#fff"/>
+  <circle cx="350" cy="220" r="70" fill="none" stroke="#7c3aed" stroke-width="10"/>
+  <path d="M322 192l28 34 34-52" fill="none" stroke="#7c3aed" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="506" cy="150" r="34" fill="#fff" opacity=".85"/>
+  <path d="M506 134v32M494 142h24" stroke="#7c3aed" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="512" cy="310" r="16" fill="#fff" opacity=".4"/>`;
     default:
       return `<circle cx="375" cy="210" r="80" fill="#fff" opacity=".9"/>`;
   }
