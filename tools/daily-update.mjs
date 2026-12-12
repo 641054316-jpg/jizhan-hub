@@ -51,6 +51,6 @@ stats.slice(0, 5).forEach((s, i) =>
   console.log(`  ${i + 1}. ${s.name} (${s.id}) — ${s.count} 篇，最近 ${s.latest}`));
 console.log("");
 console.log("每日七步：取排班 → 选题 → 核对官方事实 → 撰写(提示词库 docs/series-sop.md §六)");
-console.log("          → 入库 data/articles*.js → validate + gen-static → 提交推送并发布");
+console.log("          → 写入 data/articles*.js 的 bodyHtml → normalize + validate + gen-static → 提交推送并发布");
 console.log("");
-console.log("质检清单：三铁律 ✔ / 官方入口可打开 ✔ / 无承诺性表述 ✔ / blocks 齐全 ✔");
+console.log("质检清单：三铁律 ✔ / 官方入口可打开 ✔ / 无承诺性表述 ✔ / 正文版式齐全 ✔");

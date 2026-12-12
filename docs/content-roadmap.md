@@ -18,8 +18,8 @@
 - **分类**：页面顶部的四大分类，来自 `data/sites.js` 的 `categories`。
 - **系列**：分类下的选题方向，定义在 `data/series.js` 的 `catalog`。
   文章通过 `series: "<系列id>"` 字段归组。
-- **文章**：`data/articles.js`（省小钱）与 `data/articles-earn-a.js`、
-  `data/articles-earn-b.js`（赚小钱）里的条目，按 `blocks` 结构渲染成图文详情页。
+- **文章**：`data/articles*.js` 里的条目。正文是 `bodyHtml` 超文本，站内详情和
+  `/a/<id>.html` 都渲染这一份。不要手改生成出来的 HTML 文件。
 
 ---
 
@@ -64,19 +64,28 @@
 
 ## 三、写作规范
 
-### 1. 文章结构（blocks）
+### 1. 文章正文（bodyHtml）
 
-每篇固定七类积木，渲染为移动端图文页：
+正文是一段 HTML，写在对应 `data/articles*.js` 的 `bodyHtml` 里。
+保存前用 `node tools/normalize-articles.mjs` 做白名单清洗：脚本、事件属性和
+`javascript:` 链接会被去掉。允许的排版标签：
 
-| 类型 | 字段 | 用途 |
-| --- | --- | --- |
-| `p` | text | 开头一段：先给结论/定位 |
-| `h` | text | 小标题：每 2-3 段一个，控制阅读节奏 |
-| `ul` | items | 要点罗列：适合「任务类型」「收益构成」 |
-| `steps` | items | 手把手步骤：操作路径必须用这个 |
-| `tip` | text | 小贴士：提效技巧（蓝色块） |
-| `warn` | text | 避坑提醒：风险与否定性结论（红色块） |
-| `quote` | text | 结尾金句：一句话总结（左侧竖线块） |
+| 呈现 | 写法 |
+| --- | --- |
+| 段落 | `<p>…</p>` |
+| 小标题 | `<h3>…</h3>`（`h2` / `h4` 同样式） |
+| 要点 | `<ul><li>…</li></ul>`（有序列表用 `ol`） |
+| 步骤 | `<div class="steps"><div class="step"><span class="step__no">1</span><span class="step__text">…</span></div></div>` |
+| 小贴士 | `<div class="atip">💡 …</div>` |
+| 避坑 | `<div class="awarn">⚠️ …</div>` |
+| 金句 | `<div class="aquote">…</div>` |
+| 步骤截图 | `<img src="/assets/img/step.png" alt="这一步的界面">`，可放在 `step__text` 里或步骤块后面。地址用 `/` 开头的站内路径或 `https` |
+| 步骤视频 | `<video controls src="/assets/video/step.mp4"></video>`。只收站内或 `https` 的 `.mp4` / `.webm`，不要用 iframe |
+| 正文链接 | `<a href="https://官方地址">文字</a>` 或 `<a href="/a/文章id.html">文字</a>`。站内详情和静态页都是普通链接 |
+| 可复制口令 | `<div class="token"><span class="token__text">口令原文</span><button type="button" class="token__copy">复制</button></div>`。不要写 onclick，复制由页面统一处理 |
+
+图片和视频地址不要用 `http`、`javascript:`、`data:` 或外站 iframe。`strong`、`em`、`br`、`blockquote` 也可以。
+清洗后的正文会原样进入站内详情和 `/a/<id>.html`。
 
 ### 2. 语气与格式
 
@@ -106,7 +115,7 @@
    赚大钱 → `articles-big-earn-a/b.js`；省大钱 → `articles-save-big-a/b.js`）。
 3. 复制一篇现有文章作模板，改写全部字段：
    `id`（全局唯一英文短名）、`cat`、`series`、`cover`（复用 `assets/img/` 图库）、
-   `date`、`read`、`tags`、`title`、`excerpt`、`links`（可选，只给官方入口）、`blocks`。
+   `date`、`read`、`tags`、`title`、`excerpt`、`links`（可选，只给官方入口）、`bodyHtml`。
 4. 本地校验（见下）。
 5. 提交 git，推送 GitHub。
 6. 用户确认后发布/更新 Sealos 公网版本。
@@ -114,19 +123,9 @@
 ### 校验命令
 
 ```bash
-node --check data/articles*.js
-# 数据完整性（篇数、id 唯一、系列归属、封面存在）
-node -e '
-global.window={};
-require("./data/series.js");
-["./data/articles.js","./data/articles-earn-a.js","./data/articles-earn-b.js"].forEach(require);
-const S=window.SERIES_DATA.catalog.map(s=>s.id);
-const all=[window.ARTICLES_DATA,window.ARTICLES_EARN_A,window.ARTICLES_EARN_B]
-  .flatMap(x=>x.articles);
-console.log("total:",all.length,
-  "| unique ids:",new Set(all.map(a=>a.id)).size===all.length,
-  "| bad series:",all.filter(a=>!S.includes(a.series)).map(a=>a.id));
-'
+node tools/normalize-articles.mjs   # 白名单清洗 bodyHtml
+node tools/validate-data.mjs        # id、系列、封面、正文
+node tools/gen-static.mjs           # 重建 /a/<id>.html 与 sitemap.xml
 ```
 
 ### 配图

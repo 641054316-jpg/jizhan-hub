@@ -21,7 +21,7 @@
   AI 数据众包、同城众包配送、日结与短期工、内容创作变现、APP 网赚与辨别、
   红利低波指数、理财知识、资产配置、投资自己、保险配置、养生与作息、
   锻炼健身、有害习惯与食品
-- **文章**：图文攻略（`data/articles*.js`），通过 `series` 字段归入系列
+- **文章**：图文攻略（`data/articles*.js`）。正文来源是 `bodyHtml`（超文本，可含步骤截图、自托管视频、链接和可复制口令），通过 `series` 字段归入系列。生成页 `/a/<id>.html` 由脚本写出，不要手改
 
 两份主干文档：
 
@@ -39,6 +39,7 @@
 ├── assets/
 │   ├── css/style.css       # 全部样式（深色模式、安全区适配）
 │   ├── js/app.js           # hash 路由 + 渲染 + 收藏 / 主题
+│   ├── js/html-sanitize.js # 文章正文白名单清洗（站内与静态生成共用）
 │   ├── img/                # 攻略封面图库（18 张可复用 SVG）
 │   ├── icon.svg / icon-192.png / icon-512.png
 │   └── icon.svg
@@ -58,8 +59,11 @@
 │   └── series-sop.md       # SOP 与提示词库（每日更新机制）
 ├── tools/
 │   ├── gen-images.mjs      # 封面图库生成
-│   ├── gen-static.mjs      # 生成 /a/<id>.html 静态页 + sitemap.xml
+│   ├── gen-static.mjs      # 由 bodyHtml 生成 /a/<id>.html 静态页 + sitemap.xml
+│   ├── normalize-articles.mjs  # 把正文清洗成允许的 HTML；旧 blocks 也在这里迁入
 │   ├── test-tabs.mjs       # jsdom Tab 交互冒烟测试（node tools/test-tabs.mjs）
+│   ├── test-sanitize.mjs   # 正文白名单清洗测试
+│   ├── test-body-html.mjs  # 核对 bodyHtml、静态页、sitemap、首页验证标签
 │   ├── daily-update.mjs    # 每日更新排班（最久未更新的系列优先）
 │   └── validate-data.mjs   # 内容数据校验
 └── favicon.ico
@@ -77,15 +81,16 @@ python3 -m http.server 8080
 ```bash
 node tools/daily-update.mjs    # 1. 取排班：今日该更新哪个系列
 # 2-4. 选题 → 核对官方事实 → 按提示词库撰写（docs/series-sop.md §六）
-# 5. 入库对应 data/articles*.js
-node tools/validate-data.mjs   # 6a. 内容校验
-node tools/gen-static.mjs      # 6b. 重建静态文章页与 sitemap
+# 5. 把正文写入对应 data/articles*.js 的 bodyHtml（不要手改 /a/<id>.html）
+node tools/normalize-articles.mjs  # 6a. 白名单清洗
+node tools/validate-data.mjs       # 6b. 内容校验
+node tools/gen-static.mjs          # 6c. 重建静态文章页与 sitemap
 # 7. git 提交推送 → 更新线上
 ```
 
 ## SEO / GEO
 
-- 每篇文章独立静态页 `/a/<id>.html`（含 Article JSON-LD、canonical、OG 标签）
+- 每篇文章独立静态页 `/a/<id>.html`（含 Article JSON-LD、canonical、OG 标签），正文与站内详情共用 `bodyHtml`
 - 首页含 WebSite/Organization JSON-LD、canonical、OG；无 JS 也有完整静态内容
 - `robots.txt` + `sitemap.xml`（110+ URL）+ `llms.txt`（AI 搜索引擎引用）
 - 页脚含 ICP 备案号「粤ICP备2026182956号-1」（单一数据源 `data/sites.js` 的 `site.icp`）

@@ -13,7 +13,7 @@
 愿景：消除信息差，让每个人都能过上更有品质的生活
   └── 分类（4）：赚小钱 / 省小钱 / 赚大钱 / 省大钱
         └── 系列（15）：每个分类下的长期选题方向（data/series.js）
-              └── 文章：单平台 / 单主题图文攻略（data/articles*.js）
+              └── 文章：单平台 / 单主题图文攻略（data/articles*.js 的 bodyHtml）
 ```
 
 - **分类回答「这个栏目解决什么问题」**：赚小钱=增加现金流，省小钱=降低日常支出，
@@ -117,7 +117,7 @@
 **改写输出规则**：
 
 - 输入：选题 + 平台官方规则要点（自己核对）；
-- 输出：按 blocks 七类积木（p/h/ul/steps/tip/warn/quote）成文，600-900 字；
+- 输出：按正文 HTML 成文（p / h3 / ul / steps / atip / awarn / aquote，需要时加截图、mp4/webm、链接、口令块，见 content-roadmap），600-900 字；
 - 标题可带 emoji，正文不带；口语短句，段落 ≤3 行；
 - 每篇必含：1 个 steps、1 个 tip、1 个 warn、1 个 quote（缺项即不合格）。
 
@@ -135,11 +135,12 @@
 3. **核对事实**：打开平台官方页/App 核对规则、入口、金额口径（10 分钟）；
 4. **撰写**：用 §六 提示词生成草稿 → 人工改写定稿（结构/颗粒度/三铁律）；
 5. **入库**：按 `docs/content-roadmap.md` 的六步流程把文章加入对应
-   `data/articles*.js`（字段：id/cat/series/cover/date/read/tags/title/excerpt/links/blocks）；
+   `data/articles*.js` 的 `bodyHtml`（字段：id/cat/series/cover/date/read/tags/title/excerpt/links/bodyHtml）；
 6. **校验与构建**：
    ```bash
-   node tools/validate-data.mjs   # 内容完整性
-   node tools/gen-static.mjs      # 重建 /a/<id>.html 静态页与 sitemap.xml
+   node tools/normalize-articles.mjs  # 白名单清洗 bodyHtml
+   node tools/validate-data.mjs       # 内容完整性
+   node tools/gen-static.mjs          # 重建 /a/<id>.html 静态页与 sitemap.xml
    ```
 7. **提交发布**：git 提交推送 GitHub → 更新线上（ship_update / publish 流程）→
    在 `docs/content-roadmap.md` 库存表记一笔。
@@ -149,7 +150,7 @@
 - [ ] 三铁律全部满足；warn 里有一票否决式提醒（涉钱涉健康必查）
 - [ ] 官方入口可打开；不确定的入口写的是「应用商店搜索」而非编造 URL
 - [ ] 收益/金额表述是量级不是承诺；无「保本/稳赚/包治」字样
-- [ ] blocks 齐全（p/h/ul/steps/tip/warn/quote 至少各一）
+- [ ] 正文含段落、小标题、列表、步骤、贴士、避坑、金句（class 见 content-roadmap）
 - [ ] validate-data.mjs 通过；本地预览详情页渲染正常
 - [ ] 日期字段为今日；系列归属正确
 
@@ -169,8 +170,8 @@
 2) 预期管理：写收益量级与成本，禁止「日入XXX/保本/稳赚/包治」；
 3) 防骗一票否决：先交钱、刷单、拉人头一律定性为骗局并写入避坑块；
 4) 不搬运不洗稿，文字全部原创；投资内容不构成投资建议，健康内容不构成医疗建议；
-5) 输出为 JSON 结构（blocks 七类：p/h/ul/steps/tip/warn/quote），600-900 字，
-   必含 1 个 steps、1 个 tip、1 个 warn、1 个 quote；标题可带 emoji，正文不带。
+5) 输出为 HTML 片段（p、h3、ul、div.steps、div.atip、div.awarn、div.aquote），600-900 字，
+   必含 1 个步骤块、1 个贴士、1 个避坑、1 个金句；标题可带 emoji，正文不带。
 ```
 
 ### P1 · 通用写文章（单篇）
@@ -183,7 +184,7 @@
 - 选题：{{一句话主题，如「美团众包新手怎么跑」}}；
 - 平台/对象：{{平台名}}；读者：{{读者画像}}；
 - 事实要点（我已核对官方渠道）：{{3-6 条要点，含金额/规则/入口}}；
-- 目标：读完能照做。先给 excerpt（60 字内摘要），再给 blocks。
+- 目标：读完能照做。先给 excerpt（60 字内摘要），再给 bodyHtml。
 ```
 
 ### P2 · 每系列变体（在 P1 基础上追加一行）
@@ -220,7 +221,7 @@
 
 ```text
 逐条检查下面这篇文章：1) 是否出现编造 URL 或非官方入口；2) 是否有收益承诺
-或医疗/投资越界表述；3) 是否遗漏 warn 防骗提醒；4) blocks 是否齐全；
+或医疗/投资越界表述；3) 是否遗漏避坑提醒；4) 步骤、贴士、避坑、金句是否齐全；
 5) 金额与规则是否与官方要点一致。输出：问题列表（按严重度排序）+ 修改建议。
 文章：{{全文 JSON}}
 ```
@@ -250,8 +251,9 @@
 
 ```bash
 node tools/daily-update.mjs    # 今日排班：该更新哪个系列、建议动作
-node tools/validate-data.mjs   # 内容完整性校验（提交前必跑）
-node tools/gen-static.mjs      # 重建 /a/<id>.html 静态页 + sitemap.xml
+node tools/normalize-articles.mjs  # 清洗 bodyHtml（提交前）
+node tools/validate-data.mjs       # 内容完整性校验（提交前必跑）
+node tools/gen-static.mjs          # 重建 /a/<id>.html 静态页 + sitemap.xml
 node tools/gen-images.mjs      # 重建封面图库（新增主题后）
 python3 -m http.server 8080    # 本地预览
 ```
@@ -259,3 +261,4 @@ python3 -m http.server 8080    # 本地预览
 ## 八、变更记录
 
 - 2026-12-12：建立 SOP；15 系列全量在册；库存 110 篇。
+- 2026-12-12：文章正文改为 `bodyHtml` 超文本；入库前先跑 `normalize-articles.mjs` 做白名单清洗。
